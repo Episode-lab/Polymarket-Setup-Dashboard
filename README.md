@@ -46,19 +46,20 @@ Open the [demo page](https://episode-lab.github.io/Polymarket-Setup-Dashboard/).
 
 ## Open part and closed part
 
-- **Open in this repository:** the dashboard page, the frozen data and the screenshots.
+- **Open in this repository:** the dashboard page, the frozen data, the screenshots and the Go TWAP window in [`core/`](core/).
 - **Closed:** the backend, the data collection and the signal logic. They live in a private repository.
 
 ## Technology
 
 | Part | Language and tools | Where |
 |---|---|---|
-| Backend engine: price streams, Polymarket feed, TWAP, signals, win-rate statistics | **Go** (WebSocket and HTTP clients) | Private repository |
+| Backend engine: price streams, Polymarket feed, signals, win-rate statistics | **Go** (WebSocket and HTTP clients) | Private repository |
+| TWAP window (30 and 60 seconds) | **Go**, standard library only, with tests | [`core/`](core/) in this repository |
 | Data storage | CSV logs, one file per series | Private repository |
 | Dashboard page | **HTML and JavaScript**, [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) | This repository |
 | Frozen demo | The same page with recorded data, no server needed | This repository |
 
-The engine is written in Go. This repository shows only its output, so GitHub lists HTML as the language here.
+The engine is written in Go. The open [`core/`](core/) package shows its TWAP window. The rest of the engine stays private.
 
 ## Data note
 
