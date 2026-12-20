@@ -49,6 +49,17 @@ Open the [demo page](https://episode-lab.github.io/Polymarket-Setup-Dashboard/).
 - **Open in this repository:** the dashboard page, the frozen data and the screenshots.
 - **Closed:** the backend, the data collection and the signal logic. They live in a private repository.
 
+## Technology
+
+| Part | Language and tools | Where |
+|---|---|---|
+| Backend engine: price streams, Polymarket feed, TWAP, signals, win-rate statistics | **Go** (WebSocket and HTTP clients) | Private repository |
+| Data storage | CSV logs, one file per series | Private repository |
+| Dashboard page | **HTML and JavaScript**, [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) | This repository |
+| Frozen demo | The same page with recorded data, no server needed | This repository |
+
+The engine is written in Go. This repository shows only its output, so GitHub lists HTML as the language here.
+
 ## Data note
 
 - The exchange lines are BTC-USDT perpetual futures prices.
