@@ -7,6 +7,8 @@
 
 [Русская версия](README.ru.md)
 
+> **The closed part is open by invitation only.** The backend, the data collection and the signal logic are in a private repository. We are ready to collaborate: write to [epiai.lab@gmail.com](mailto:epiai.lab@gmail.com).
+
 **Polymarket Setup Dashboard** is a visual setup dashboard for Polymarket Bitcoin "Up or Down" rounds. It shows, in one screen, how the BTC price moves on Bybit, Binance and OKX compared with the Polymarket price, how far the Polymarket price is from the round strike, what the UP and DOWN sides cost, how much time is left in the round, and whether a signal exists or the system is waiting. It works in 5-minute and 15-minute round modes.
 
 **It only shows data. It does not place orders and does not trade.**
@@ -60,6 +62,22 @@ Open the [demo page](https://episode-lab.github.io/Polymarket-Setup-Dashboard/).
 | Frozen demo | The same page with recorded data, no server needed | This repository |
 
 The engine is written in Go. The open [`core/`](core/) package shows its TWAP window. The rest of the engine stays private.
+
+## Win rate of the trading system
+
+The system records every signal and checks it when the round ends. A signal is **correct** when its direction (Up or Down) matches the round result.
+
+| Signal source | Records | Correct | Win rate |
+|---|---|---|---|
+| Bybit | 3,459 | 2,023 | 58.5% |
+| Binance | 3,138 | 1,856 | 59.1% |
+| OKX | 3,223 | 1,899 | 58.9% |
+| TWAP | 4,136 | 2,415 | 58.4% |
+| **All sources** | **13,956** | **8,193** | **58.7%** |
+
+- **Period:** 2026-09-14 to 2026-12-20, 7,391 five-minute rounds. The 15-minute mode has no statistics yet.
+- **What it is not:** this is the share of correct signal directions, not profit. It does not include the price paid for the UP or DOWN side, or fees.
+- **Status:** the figure covers the whole recording period and will be updated from fresh data. Past results do not promise future results.
 
 ## Data note
 
