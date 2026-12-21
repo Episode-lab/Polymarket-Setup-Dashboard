@@ -19,7 +19,7 @@
 
 ## Live demo
 
-Open the [demo page](https://episode-lab.github.io/Polymarket-Setup-Dashboard/). It is a **frozen snapshot** recorded on 2026-12-20 at 09:33 UTC. All buttons work: the 5m / 15m switch, exchange lines on and off, colours and widths. The chart does not move, and the clock is stopped. The numbers in the tiles (for example successful signals and win rate) are values from that moment, not a track record.
+Open the [demo page](https://episode-lab.github.io/Polymarket-Setup-Dashboard/). It is a **frozen snapshot** recorded on 2026-12-21 at 11:23 UTC. All buttons work: the 5m / 15m switch, exchange lines on and off, colours and widths. The chart does not move, and the clock is stopped. The numbers in the tiles (for example successful signals and win rate) are values from that moment, not a track record.
 
 ## What the dashboard shows
 
