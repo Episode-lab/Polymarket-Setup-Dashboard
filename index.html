@@ -372,6 +372,10 @@ let settings = { ...defaults };
 try {
   const saved = JSON.parse(localStorage.getItem('pricechart_settings') || '{}');
   settings = { ...defaults, ...saved, exchanges: { ...defaults.exchanges, ...(saved.exchanges || {}) } };
+  // Line colors follow the theme until the user picks a color by hand (white strike line was invisible on the light theme).
+  const custom = saved.customColors || {};
+  for (const k of ['strikeColor', 'boundaryColor']) if (!custom[k]) settings[k] = defaults[k];
+  settings.customColors = custom;
 } catch (e) {}
 function saveSettings() {
   localStorage.setItem('pricechart_settings', JSON.stringify(settings));
@@ -455,7 +459,7 @@ updateTFButtons();
 function bindColor(id, key, onChange) {
   const el = document.getElementById(id);
   el.value = settings[key];
-  el.addEventListener('input', () => { settings[key] = el.value; saveSettings(); onChange(); });
+  el.addEventListener('input', () => { settings[key] = el.value; (settings.customColors ||= {})[key] = true; saveSettings(); onChange(); });
 }
 function bindRange(id, key, onChange) {
   const el = document.getElementById(id);
