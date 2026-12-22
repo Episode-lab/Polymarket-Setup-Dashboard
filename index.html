@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>BTC: Bybit/Binance/OKX vs Polymarket</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <script>
 /* Static demo: the clock is frozen at the moment the data was recorded. */
 (function(){const F=1797852200000,D=Date;class S extends D{constructor(...a){if(a.length===0){super(F)}else{super(...a)}}static now(){return F}};window.Date=S;})();
@@ -29,7 +30,7 @@
     --hover:         rgba(11,11,11,0.05);
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       color-scheme: dark;
       --surface-1:      #1a1a19;
       --page-plane:     #0d0d0d;
@@ -46,6 +47,23 @@
       --hover:         rgba(255,255,255,0.06);
     }
   }
+  :root[data-theme="dark"] {
+      color-scheme: dark;
+      --surface-1:      #1a1a19;
+      --page-plane:     #0d0d0d;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted:          #898781;
+      --grid:           #2c2c2a;
+      --baseline:       #383835;
+      --series-twap:    #3987e5;
+      --series-bybit:   #d95926;
+      --series-binance: #199e70;
+      --series-okx:     #c98500;
+      --border:        rgba(255,255,255,0.10);
+      --hover:         rgba(255,255,255,0.06);
+  }
+  :root[data-theme="light"] { color-scheme: light; }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
@@ -176,6 +194,14 @@
       <button id="sidebar-toggle" title="Collapse/expand">⟨</button>
     </div>
     <div class="sidebar-body">
+      <div class="ctrl-group">
+        <div class="ctrl-label">Theme</div>
+        <div class="tf-toggle">
+          <button class="tf-btn" data-theme-btn="auto">System</button>
+          <button class="tf-btn" data-theme-btn="light">Light</button>
+          <button class="tf-btn" data-theme-btn="dark">Dark</button>
+        </div>
+      </div>
       <div class="ctrl-group">
         <div class="ctrl-label">Market timeframe</div>
         <div class="tf-toggle">
@@ -319,7 +345,15 @@
 <script>
 const style = getComputedStyle(document.documentElement);
 const col = (name) => style.getPropertyValue(name).trim();
-const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+const themePref = (() => { try { return localStorage.getItem('theme') || 'auto'; } catch (e) { return 'auto'; } })();
+const isDark = themePref === 'dark' || (themePref !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+document.querySelectorAll('[data-theme-btn]').forEach(b => {
+  if (b.dataset.themeBtn === themePref) b.classList.add('active');
+  b.addEventListener('click', () => {
+    try { if (b.dataset.themeBtn === 'auto') localStorage.removeItem('theme'); else localStorage.setItem('theme', b.dataset.themeBtn); } catch (e) {}
+    location.reload();
+  });
+});
 
 // ---------- Settings (persisted) ----------
 const defaults = {
