@@ -2,7 +2,7 @@
 
 The open Go part of the [Polymarket Setup Dashboard](../README.md) engine. It computes a time-weighted average price (TWAP) over a sliding window.
 
-The dashboard uses a **30 second** window on the 5 minute chart and a **60 second** window on the 15 minute chart.
+Dashboard 2.0 uses a **60 second** window for its main line.
 
 ```go
 w := core.NewWindow(30 * time.Second)
@@ -13,7 +13,7 @@ twap := w.Add(time.Now().UnixMilli(), price) // call on every tick
 - A tick with an older timestamp counts as arriving at the previous time.
 - Safe for concurrent use. No dependencies outside the Go standard library.
 
-**Data note:** this is our own average of a Pyth price feed. It is not the Chainlink value that Polymarket uses to settle a round, so the strike can differ by a few dollars.
+**Data note:** this is our own average of a Pyth price feed. It is not the Chainlink value that Polymarket uses to settle a round, so the values can differ by a few dollars.
 
 ```bash
 cd core

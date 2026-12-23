@@ -1,92 +1,136 @@
-# Polymarket Setup Dashboard: BTC 5-minute and 15-minute round signals across Bybit, Binance and OKX
+# Polymarket Setup Dashboard 2.0: BTC Up or Down rounds with order books, candles and support/resistance zones
 
 [![Demo](https://img.shields.io/badge/demo-frozen%20snapshot-blue)](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
-![Type](https://img.shields.io/badge/type-visual%20dashboard-informational)
-![Stack](https://img.shields.io/badge/stack-HTML%20%2B%20JS-lightgrey)
+![Version](https://img.shields.io/badge/version-2.0-orange)
+![Status](https://img.shields.io/badge/status-research%20project-informational)
+![Stack](https://img.shields.io/badge/stack-Go%20%2B%20HTML%20%2B%20JS-lightgrey)
 ![Orders](https://img.shields.io/badge/places%20orders-no-success)
+![Price](https://img.shields.io/badge/price-nothing%20is%20sold-success)
 
-[Русская версия](README.ru.md)
+[Русская версия](README.ru.md) · [Changelog](CHANGELOG.md) · [Demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
 
-> **The closed part is open by invitation only.** The backend, the data collection and the signal logic are in a private repository. We are ready to collaborate: write to [epiai.lab@gmail.com](mailto:epiai.lab@gmail.com).
+**Polymarket Setup Dashboard** is an analytics screen for Polymarket Bitcoin "Up or Down" 5-minute rounds. One page shows the round (price to beat, time left, Up and Down prices), the BTC price on Bybit, Binance and OKX as lines or candles, support and resistance zones, the Polymarket order book, the perpetual futures order books of three exchanges, flow gauges and a log of direction signals with their results.
 
-**Polymarket Setup Dashboard** is a visual setup dashboard for Polymarket Bitcoin "Up or Down" rounds. It shows, in one screen, how the BTC price moves on Bybit, Binance and OKX compared with the Polymarket price, how far the Polymarket price is from the round strike, what the UP and DOWN sides cost, how much time is left in the round, and whether a signal exists or the system is waiting. It works in 5-minute and 15-minute round modes.
+**It only shows data. It does not place orders, does not hold keys to any account and does not trade.**
 
-**It only shows data. It does not place orders and does not trade.**
+> **Disclaimer.** This is a **research project**. **Nothing is sold here:** no subscriptions, no paid features, no payments, no trading signals as a service. The dashboard is analytics only and is not financial advice, not an offer and not a recommendation to buy, sell or trade. Signals and win rates describe the past and do not predict results. Data can be delayed, incomplete or wrong. Prediction markets carry a high risk of loss and are restricted in some countries: use them only where it is legal for you. Not affiliated with or endorsed by Polymarket, Chainlink, Pyth, Binance, Bybit, OKX or TradingView. Names are used only to identify data sources. Trademarks belong to their owners.
 
-> **Disclaimer.** This is a visual tool and a frozen demo, not financial advice. It does not promise profit. Prediction markets and crypto trading are restricted in some countries: check your local law. Not affiliated with Polymarket, Bybit, Binance, OKX or TradingView. Trademarks belong to their owners.
+![Polymarket Setup Dashboard 2.0, dark theme: candles, support and resistance zones, Polymarket order book and exchange order book](assets/v2-desktop-dark.png)
 
-![How to read the dashboard](assets/dashboard-annotated.png)
+## Contents
 
-## Live demo
+- [Demo](#demo)
+- [What is new in 2.0](#what-is-new-in-20)
+- [Blocks](#blocks)
+- [Screenshots](#screenshots)
+- [Settings](#settings)
+- [Open part and closed part](#open-part-and-closed-part)
+- [Technology](#technology)
+- [Data note](#data-note)
+- [Project status and legal notes](#project-status-and-legal-notes)
+- [Looking for co-developers](#looking-for-co-developers)
+- [Run it locally](#run-it-locally)
 
-Open the [demo page](https://episode-lab.github.io/Polymarket-Setup-Dashboard/). It is a **frozen snapshot** recorded on 2026-12-21 at 11:23 UTC. All buttons work: the 5m / 15m switch, exchange lines on and off, colours and widths. The chart does not move, and the clock is stopped. The numbers in the tiles (for example successful signals and win rate) are values from that moment, not a track record.
+## Demo
 
-## What the dashboard shows
+Open the [demo page](https://episode-lab.github.io/Polymarket-Setup-Dashboard/). It is a **frozen snapshot** recorded on 2026-12-23 at 15:32 UTC. It is not live: the clock, the prices and the order books do not move. The controls work: blocks on and off, drag and resize, candles, zones, order book side and price step, theme. The numbers on the page (for example successful signals and win rate) are values from that moment, not a track record. The snapshot covers 5-minute rounds.
+
+## What is new in 2.0
+
+Version 2.0 is a new page. Version 1 had one chart with tiles. Version 2.0 is a set of blocks that you arrange yourself.
+
+| New in 2.0 | What it does |
+|---|---|
+| Round shelf | Round title and time range in ET, price to beat, current 60-second TWAP with the difference, Up and Down prices, the signal for the next round, round timer. The shelf stays in place while you scroll |
+| Candles | The chart shows exchange lines or candles of one exchange. Candle step: 1 second to 1 minute |
+| Support and resistance zones 5 / 15 / 60 | Levels from 5-second, 15-second and 1-minute bars of one leading exchange. Each step has its own button: zones with labels, zones only, off. A higher step is drawn stronger |
+| Polymarket order book | The book of the current round's Up or Down token: price in cents, shares, total |
+| Exchange order book (perpetual futures) | Bybit, Binance, OKX, or all three summed into one book. Price step: $0.1, $1, $5 or $10 |
+| Signals block | One line per signal: source, Up or Down, the Polymarket token price at that moment, time and the official round result |
+| Per-exchange setup | Every exchange is switched separately: its line on the chart, its signals, its candles, its zones, its order book. Use only the exchange you trust for your analysis |
+| Round pills | Past rounds under the chart with their outcome |
+| Layout | Every block can be turned on or off, moved and resized. Three layout profiles are kept on the backend. On a phone the blocks stand in one column |
+| Themes | System, Light and Dark. The change applies at once, without a page reload |
+| Connection status | Round-trip time to Bybit, Binance, OKX and Polymarket behind the Live button |
+| Faster load | During start the points go to buffers and the chart is drawn once at the end |
+
+The full list of changes is in the [changelog](CHANGELOG.md).
+
+## Blocks
 
 | Block | What it shows |
 |---|---|
-| Exchange tiles (Bybit, Binance, OKX) | Last price, the signal of that exchange (UP, DOWN or WAIT), successful signals out of all signals, win rate |
-| Polymarket | 30-second time-weighted average (TWAP) of the BTC price on Polymarket |
-| Round strike | The Polymarket price at the start of the current round |
-| Deviation | Polymarket price minus strike |
-| UP / DOWN | Current best ask of each side, in cents (0 to 100) |
-| Round ends in | Time left in the current round |
-| Signal | UP or DOWN when a lean exists, WAIT while the decision window is open |
-| Successful / Win rate | Signals that matched the round result, out of all signals |
-| Flow gauges | Volume flow intensity, climax percentiles (volume and delta), aggregated power, built from perpetual futures trades |
+| Round shelf | Price to beat, current TWAP 60 s, Up / Down in cents with bid and ask, signal for the next round, time left |
+| Round chart | Exchange lines or candles, TWAP line with fill, price-to-beat segment per round, round boundaries, zones 5 / 15 / 60 |
+| Prices | TWAP 60 s and the last price of Bybit, Binance and OKX. Per exchange: current signal, successful signals out of all, win rate |
+| Flow · perp futures | Volume flow intensity, climax percentile (volume), climax percentile (delta), aggregated power |
+| Signals | Log of direction signals with the token price at signal time and the result: right, wrong, or round not finished |
+| Polymarket book | Asks and bids of the Up or Down token of the current round, spread, mid price |
+| Exchange book · perp | Asks and bids of BTC perpetual futures on one exchange or on all three, with a share bar per exchange |
 
-## What is on the chart
+## Screenshots
 
-| Element | Meaning |
+Light theme, candles:
+
+![Polymarket Setup Dashboard 2.0, light theme: Bybit candles, order books, signals](assets/v2-desktop-light.png)
+
+Phone, light and dark theme (full page):
+
+| Light | Dark, with zone 60 |
 |---|---|
-| Orange, green and yellow lines | BTC price on Bybit, Binance and OKX (OKX is off by default) |
-| Blue line | Polymarket 30-second TWAP |
-| Dotted line | Round strike, restarted in every round |
-| Grey vertical lines | Round boundaries (5-minute or 15-minute segments) |
-| Red dashed lines | Round end (stop line) |
-| 5m / 15m switch | Changes the round length and the whole chart |
+| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.0 on a phone, light theme"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.0 on a phone, dark theme, zone 60"> |
+
+## Settings
+
+Open Settings with the gear button.
+
+| Setting | Choices |
+|---|---|
+| Blocks | Round chart, Prices, Flow gauges, Polymarket book, Exchange book, Signals: each on or off |
+| Chart lines | Bybit, Binance, OKX: each on or off |
+| Candles | Exchange (Bybit, Binance or OKX) and step |
+| Zones | Leading exchange for zones; step buttons 5 / 15 / 60 on the chart |
+| Signal sources | TWAP 60s, Bybit, Binance, OKX: each on or off |
+| Chart look | TWAP fill, grid |
+| Layout profiles | Save and apply three layouts (needs the backend; not in the frozen demo) |
+| Theme | System, Light, Dark |
 
 ## Open part and closed part
 
-- **Open in this repository:** the dashboard page, the frozen data, the screenshots and the Go TWAP window in [`core/`](core/).
-- **Closed:** the backend, the data collection and the signal logic. They live in a private repository.
+- **Open in this repository:** the dashboard page ([`index.html`](index.html)), the recorded data for the frozen demo ([`data/v2/`](data/v2/)), the screenshots and the Go TWAP window in [`core/`](core/).
+- **Closed:** the backend that collects the exchange and Polymarket streams, and the signal logic. They are in a private repository.
+
+The page in this repository runs as a frozen demo. A small script at the top of `index.html` answers its requests from the recorded files. For live data the page needs a backend with the same endpoints.
 
 ## Technology
 
 | Part | Language and tools | Where |
 |---|---|---|
-| Backend engine: price streams, Polymarket feed, signals, win-rate statistics | **Go** (WebSocket and HTTP clients) | Private repository |
-| TWAP window (30 and 60 seconds) | **Go**, standard library only, with tests | [`core/`](core/) in this repository |
-| Data storage | CSV logs, one file per series | Private repository |
-| Dashboard page | **HTML and JavaScript**, [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) | This repository |
-| Frozen demo | The same page with recorded data, no server needed | This repository |
-
-The engine is written in Go. The open [`core/`](core/) package shows its TWAP window. The rest of the engine stays private.
-
-## Win rate of the trading system
-
-The system records every signal and checks it when the round ends. A signal is **correct** when its direction (Up or Down) matches the round result.
-
-| Signal source | Records | Correct | Win rate |
-|---|---|---|---|
-| Bybit | 3,459 | 2,023 | 58.5% |
-| Binance | 3,138 | 1,856 | 59.1% |
-| OKX | 3,223 | 1,899 | 58.9% |
-| TWAP | 4,136 | 2,415 | 58.4% |
-| **All sources** | **13,956** | **8,193** | **58.7%** |
-
-- **Period:** 2026-09-14 to 2026-12-20, 7,391 five-minute rounds. The 15-minute mode has no statistics yet.
-- **What it is not:** this is the share of correct signal directions, not profit. It does not include the price paid for the UP or DOWN side, or fees.
-- **Status:** the figure covers the whole recording period and will be updated from fresh data. Past results do not promise future results.
+| Backend engine: price streams, Polymarket market stream, order books, signals | **Go** (WebSocket and HTTP clients) | Private repository |
+| TWAP window | **Go**, standard library only, with tests | [`core/`](core/) |
+| Dashboard page | **HTML and JavaScript**, one file | [`index.html`](index.html) |
+| Charts | [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0) | CDN |
+| Block layout | [Gridstack](https://github.com/gridstack/gridstack.js) (MIT) | CDN |
 
 ## Data note
 
-- The exchange lines are BTC-USDT perpetual futures prices.
-- The Polymarket line is a 30-second average computed from a live Polymarket price feed. It is not the Chainlink value that Polymarket uses to settle a round, so the strike can differ from the official one by a few dollars.
+- The exchange lines, candles and order books are BTC-USDT perpetual futures data of Bybit, Binance and OKX.
+- The TWAP line is our own 60-second time-weighted average of the Pyth BTC/USD price. Polymarket settles rounds on Chainlink BTC/USD, so the values can differ by a few dollars.
+- Price to beat and round results are taken from Polymarket.
+- Up and Down prices are the best ask of each token of the current round.
+- Win rate on the page is the share of signals whose direction matched the round result. It is not profit: it does not include the price of the token or fees.
 
-## Work with us
+## Project status and legal notes
 
-Want to continue the development, connect your own data or get the signal engine for your community? Write to **epiai.lab@gmail.com**. The signal logic and the live backend are available by agreement.
+- **Research project.** We study how the BTC price on exchanges and the Polymarket round price move together. The dashboard is our research tool.
+- **Nothing is sold.** This repository has no paid plan, no subscription and no payment form. The demo is free and needs no account.
+- **No trading.** The dashboard has no order function and never asks for wallet keys or exchange keys.
+- **No live public service.** The public page is a frozen snapshot. We do not run a public site with live exchange data.
+- **Your own responsibility.** If you connect the page to live data, you must follow the terms of each data source and the law of your country.
+
+## Looking for co-developers
+
+We look for people who want to develop this dashboard with us: Go backend, data quality, front end, design, testing. Write to [epiai.lab@gmail.com](mailto:epiai.lab@gmail.com) or open an issue.
 
 ## Run it locally
 
@@ -97,10 +141,10 @@ python3 -m http.server 8000
 # open http://127.0.0.1:8000
 ```
 
-The page loads the chart library from a public CDN, so you need internet access.
+The page loads fonts, the chart library and the layout library from public CDNs, so you need internet access.
 
 ## Credits
 
-Charts: [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0), loaded from unpkg.
+Charts: [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0). Layout: [Gridstack](https://github.com/gridstack/gridstack.js) (MIT). Both are loaded from unpkg.
 
-*Keywords: Polymarket dashboard, Polymarket BTC Up or Down, Polymarket 5 minute, Polymarket 15 minute, Bybit Binance OKX price comparison, crypto signal dashboard, strike deviation, TWAP, win rate, prediction market tools.*
+*Keywords: Polymarket dashboard, Polymarket BTC Up or Down, Polymarket 5 minute rounds, Polymarket order book, price to beat, BTC order book Bybit Binance OKX, support and resistance zones, candles, TWAP, prediction market analytics.*

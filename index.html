@@ -1,926 +1,1347 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
-<title>BTC: Bybit/Binance/OKX vs Polymarket</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script>(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<!-- Browser auto-translate rewrote live numbers ($45,363.93 -> "45 363,93 долл. США") 4 times a second and made the layout jump -->
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08080a" id="meta-tc">
+<title>BTC Rounds · Episode Lab (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/gridstack@10.3.1/dist/gridstack.min.css">
 <script>
-/* Static demo: the clock is frozen at the moment the data was recorded. */
-(function(){const F=1797852200000,D=Date;class S extends D{constructor(...a){if(a.length===0){super(F)}else{super(...a)}}static now(){return F}};window.Date=S;})();
+/* Frozen demo: this public page has no server. The clock is frozen at the moment the data was recorded,
+   requests are answered from recorded files in data/v2/, and there is no live feed. */
+(function(){
+  const F=1798039937801,D=Date;
+  class S extends D{constructor(...a){if(a.length===0){super(F)}else{super(...a)}}static now(){return F}}
+  window.Date=S;
+  const map=u=>{
+    if(u.indexOf('history')>=0&&u.indexOf('api/')<0) return 'history';
+    const m=u.match(/api\/([a-z]+)(\?(.*))?/); if(!m) return null;
+    if(m[1]==='depth'){const e=(u.match(/ex=([a-z]+)/)||[])[1]||'all',st=(u.match(/step=([0-9.]+)/)||[])[1]||'10';
+      return 'depth_'+(['all','bybit','binance','okx'].indexOf(e)>=0?e:'all')+'_'+(['0.1','1','5','10'].indexOf(st)>=0?st:'10');}
+    if(m[1]==='profiles') return '{}';
+    return ['pricehist','rounds','book','pmbook','bookhist','ping'].indexOf(m[1])>=0?m[1]:null;
+  };
+  const real=window.fetch.bind(window);
+  window.fetch=function(u,o){
+    const k=map(String(u));
+    if(k==='{}'||k===null) return Promise.resolve(new Response('{}',{headers:{'Content-Type':'application/json'}}));
+    return real('data/v2/'+k+'.json');
+  };
+  window.WebSocket=function(){const w=this;setTimeout(function(){if(w.onopen)w.onopen();const l=document.querySelector('#live span');if(l)l.textContent='Frozen demo';},300);};
+  /* The recorded snapshot covers 5-minute rounds only. */
+  const st=document.createElement('style');st.textContent='#tf [data-tf="15m"]{display:none}';document.documentElement.appendChild(st);
+  window.WebSocket.prototype.close=function(){};window.WebSocket.prototype.send=function(){};
+})();
 </script>
-<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://unpkg.com/gridstack@10.3.1/dist/gridstack-all.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>(function(){var t='auto';try{t=localStorage.getItem('theme')||'auto';}catch(e){}var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark'||q==='auto')t=q;
+var d=t==='dark'||(t!=='light'&&!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches));
+document.documentElement.setAttribute('data-theme',d?'dark':'light');document.documentElement.setAttribute('data-theme-pref',t);})();</script>
 <style>
   :root {
-    color-scheme: light;
-    --surface-1:      #fcfcfb;
-    --page-plane:     #f9f9f7;
-    --text-primary:   #0b0b0b;
-    --text-secondary: #52514e;
-    --muted:          #898781;
-    --grid:           #e1e0d9;
-    --baseline:       #c3c2b7;
-    --series-twap:    #2a78d6;
-    --series-bybit:   #eb6834;
-    --series-binance: #1baf7a;
-    --series-okx:     #eda100;
-    --status-good:     #0ca30c;
-    --status-critical: #d03b3b;
-    --border:        rgba(11,11,11,0.10);
-    --hover:         rgba(11,11,11,0.05);
+    --bg: #08080a; --panel: #111114; --panel-2: #17171b; --border: #232329; --border-2: #2e2e36;
+    --text: #f4f4f5; --text-2: #a1a1aa; --text-3: #6b6b76;
+    --up: #16c784; --down: #ea3943;
+    --twap: #a3e635; --twap-rgb: 163,230,53; --brand: #ff9f0a; --bybit: #22d3ee; --binance: #f472b6; --okx: #c084fc;
+    --timer: #fbbf24; --accent: #5eead4;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --topbar: #050506; --chart-bg: #000; --zone-lbl: rgba(8,8,10,.75); --chip: #1d1f25; --chip-h: #262930;
+    --sel-bg: #f4f4f5; --sel-fg: #0b0b0d; --bar-off: #3a3d45; --pop: #16181d; --pop-h: #1f2228; --seg-off: #1f1f25;
+    --drawer: #0d0d10; --sw-off: #2a2a31; --sw-knob: #d4d4d8; --grid: #16161b; --cross: #3f3f46; --cross-bg: #27272a;
+    --strike: rgba(244,244,245,.6); --sig-off: #3a3a42; --vline: rgba(161,161,170,.25); color-scheme: dark;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --surface-1:      #1a1a19;
-      --page-plane:     #0d0d0d;
-      --text-primary:   #ffffff;
-      --text-secondary: #c3c2b7;
-      --muted:          #898781;
-      --grid:           #2c2c2a;
-      --baseline:       #383835;
-      --series-twap:    #3987e5;
-      --series-bybit:   #d95926;
-      --series-binance: #199e70;
-      --series-okx:     #c98500;
-      --border:        rgba(255,255,255,0.10);
-      --hover:         rgba(255,255,255,0.06);
-    }
+  :root[data-theme="light"] {
+    --bg: #f5f6f8; --panel: #ffffff; --panel-2: #eef0f3; --border: #e2e5ea; --border-2: #cdd2da;
+    --text: #0f1115; --text-2: #4a505c; --text-3: #7a808c;
+    --up: #0f9f68; --down: #d92d3a; --twap: #65a30d; --twap-rgb: 101,163,13; --brand: #e08600; --bybit: #0891b2; --binance: #db2777; --okx: #9333ea;
+    --timer: #d97706; --accent: #0d9488;
+    --topbar: #ffffff; --chart-bg: #ffffff; --zone-lbl: rgba(255,255,255,.85); --chip: #eceef2; --chip-h: #e2e5ea;
+    --sel-bg: #0f1115; --sel-fg: #ffffff; --bar-off: #c9cdd4; --pop: #ffffff; --pop-h: #f1f3f6; --seg-off: #e5e7eb;
+    --drawer: #ffffff; --sw-off: #cfd4db; --sw-knob: #ffffff; --grid: #eef0f3; --cross: #9aa1ad; --cross-bg: #4a505c;
+    --strike: rgba(15,17,21,.6); --sig-off: #c9cdd4; --vline: rgba(74,80,92,.25); color-scheme: light;
   }
-  :root[data-theme="dark"] {
-      color-scheme: dark;
-      --surface-1:      #1a1a19;
-      --page-plane:     #0d0d0d;
-      --text-primary:   #ffffff;
-      --text-secondary: #c3c2b7;
-      --muted:          #898781;
-      --grid:           #2c2c2a;
-      --baseline:       #383835;
-      --series-twap:    #3987e5;
-      --series-bybit:   #d95926;
-      --series-binance: #199e70;
-      --series-okx:     #c98500;
-      --border:        rgba(255,255,255,0.10);
-      --hover:         rgba(255,255,255,0.06);
-  }
-  :root[data-theme="light"] { color-scheme: light; }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    margin: 0;
-    background: var(--page-plane);
-    color: var(--text-primary);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  .app { display: flex; height: 100vh; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font-family: "Inter", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; min-height: 100dvh; font-feature-settings: "cv11", "ss01"; }
+  button { font: inherit; color: inherit; }
+  .num { font-family: "Inter", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 
-  /* ---------- Sidebar ---------- */
-  #sidebar {
-    width: 260px;
-    flex: none;
-    background: var(--surface-1);
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    transition: width 0.18s ease;
-    overflow: hidden;
-  }
-  #sidebar.collapsed { width: 44px; }
-  .sidebar-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px;
-    border-bottom: 1px solid var(--border);
-    flex: none;
-  }
-  #sidebar.collapsed .sidebar-header { justify-content: center; padding: 12px 0; }
-  .sidebar-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
-  #sidebar.collapsed .sidebar-title { display: none; }
-  #sidebar-toggle {
-    background: none; border: 1px solid var(--border); border-radius: 6px;
-    width: 24px; height: 24px; cursor: pointer; color: var(--text-secondary);
-    font-size: 12px; flex: none; display: flex; align-items: center; justify-content: center;
-  }
-  #sidebar-toggle:hover { background: var(--hover); }
-  .sidebar-body { padding: 14px 12px; overflow-y: auto; overflow-x: hidden; white-space: nowrap; }
-  #sidebar.collapsed .sidebar-body { display: none; }
-  .ctrl-group { margin-bottom: 20px; }
-  .ctrl-label {
-    font-size: 11px; font-weight: 600; color: var(--text-secondary);
-    text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 8px;
-  }
-  .ctrl-label label { text-transform: none; letter-spacing: normal; cursor: pointer; }
-  .check-row, .ctrl-row {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 12px; color: var(--text-primary); padding: 4px 0; gap: 8px;
-  }
-  .check-row { justify-content: flex-start; gap: 6px; cursor: pointer; }
-  .tf-toggle { display: flex; gap: 6px; }
-  .tf-btn {
-    flex: 1; padding: 6px 0; font-size: 12px; font-weight: 600; cursor: pointer;
-    border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1);
-    color: var(--text-secondary);
-  }
-  .tf-btn.active { background: var(--series-twap); color: #fff; border-color: transparent; }
-  .ctrl-row input[type=range] { width: 110px; }
-  .ctrl-row input[type=color] {
-    width: 28px; height: 20px; border: 1px solid var(--border); border-radius: 4px;
-    padding: 0; background: none; cursor: pointer;
-  }
+  /* ---------- Top bar ---------- */
+  .topbar { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--topbar); position: sticky; top: 0; z-index: 30; }
+  .brand { font-family: var(--mono); font-size: 14px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+  .brand b { color: var(--brand); }
+  .brand small { color: var(--text-3); font-weight: 500; margin-left: 6px; }
+  .theme-seg button { flex: 1; }
+  .seg { display: flex; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+  .seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .seg button.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-2); }
+  .spacer { flex: 1; }
+  .net { display: flex; align-items: center; gap: 12px; margin-right: 14px; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .net:empty { display: none; }
+  .net .ns { display: none; }
+  .net .nd { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .net svg { width: 14px; height: 12px; }
+  .net .nd .ms { min-width: 34px; }
+  .net .nd.bad .ms { color: var(--down); }
+  @media (max-width: 900px) { .topbar { flex-wrap: wrap; height: auto; min-height: 52px; padding-bottom: 6px; } .net .ns { display: inline; color: var(--text-3); } .net .unit { display: none; } .net { order: 10; flex-basis: 100%; justify-content: space-between; margin: 6px 0 0; gap: 4px; font-size: 11px; } .net .nm { display: none; } .net .nd .ms { min-width: 0; } }
+  .live { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+  .live.ok i { background: var(--up); box-shadow: 0 0 8px var(--up); }
+  .live.bad i { background: var(--down); }
+  /* Connection times are hidden behind the Live button; a click opens them */
+  .lw { position: relative; margin-left: auto; }
+  button.live { background: none; border: 1px solid transparent; border-radius: 999px; padding: 5px 10px; cursor: pointer; font: inherit; font-size: 12px; color: var(--text-2); }
+  button.live:hover, .lw.open button.live { border-color: var(--border-2); background: var(--chip); }
+  .lw .net { display: none; }
+  .lw.open .net:not(:empty) { display: flex; position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; padding: 10px 14px; min-width: 190px; flex-basis: auto; order: 0;
+    background: var(--pop); border: 1px solid var(--border-2); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.35); font-size: 12px; }
+  .lw .net .nd { justify-content: flex-start; }
+  .lw .net .nm { display: inline; flex: 1; } .lw .net .ns { display: none; } .lw .net .unit { display: inline; } .lw .net .nd .ms { min-width: 52px; text-align: right; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; display: grid; place-items: center; font-size: 16px; }
+  .icon-btn:hover { border-color: var(--border-2); }
 
-  /* ---------- Main ---------- */
-  #main { flex: 1 1 auto; overflow-y: auto; min-width: 0; }
-  header { padding: 16px 20px 12px; }
-  .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  h1 { font-size: 15px; font-weight: 600; margin: 0; color: var(--text-primary); }
-  .title-time { font-size: 13px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* ---------- Market strip (top shelf) ---------- */
+  .market { display: flex; align-items: flex-end; gap: 28px; padding: 18px 20px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; position: sticky; top: var(--tb-h, 52px); z-index: 25; background: var(--bg); box-shadow: 0 6px 12px -8px rgba(0,0,0,.6); }
+  .mk-title { display: flex; align-items: center; gap: 16px; width: 100%; }
+  .coin { width: 60px; height: 60px; border-radius: 12px; background: #f7931a; display: grid; place-items: center; font-weight: 700; font-size: 34px; color: #fff; flex: none; }
+  .mk-name { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .mk-sub { font-size: 15px; color: var(--text-2); margin-top: 4px; }
+  .mk-stat .lbl { font-size: 14px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; white-space: nowrap; }
+  .mk-stat .val { font-size: 34px; font-weight: 600; white-space: nowrap; letter-spacing: -0.02em; line-height: 1.1; }
+  .mk-stat .sub { font-size: 12px; color: var(--text-3); margin-top: 4px; white-space: nowrap; }
+  .mk-div { width: 1px; align-self: stretch; background: var(--border-2); margin: 6px 0; }
+  .lbl .dl { font-weight: 600; margin-left: 6px; }
+  .lbl .dl.up { color: var(--up); } .lbl .dl.down { color: var(--down); }
+  .mk-small .val { font-size: 22px; }
+  /* Fixed widths: values change length (0.1¢ / 100.0¢, ▼ DOWN / WAIT), the blocks must not move. */
+  #mk-strike, #mk-twap { display: inline-block; min-width: 6.2em; }
+  #mk-up, #mk-down { display: inline-block; min-width: 3.2em; }
+  #mk-up { text-align: right; }
+  .mk-stat .lbl .dl { display: inline-block; min-width: 4.2em; }
+  .sigbox { min-width: 13.5em; }
+  .blk-head .pill { white-space: nowrap; }
+  .sigbox .val { min-width: 4.4em; }
+  .sigbox { padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); }
+  .sigbox.up { border-color: rgba(22,199,132,.5); background: rgba(22,199,132,.10); }
+  .sigbox.up .val { color: var(--up); }
+  .sigbox.down { border-color: rgba(234,57,67,.5); background: rgba(234,57,67,.10); }
+  .sigbox.down .val { color: var(--down); }
+  .mk-timer { display: flex; gap: 22px; margin-left: auto; }
+  .mk-timer .mk-stat { text-align: center; }
+  .mk-timer .val { color: #f0524f; font-size: 44px; font-weight: 600; }
+  .mk-timer.crit .val { animation: pulse 1s step-start infinite; }
+  .mk-timer .lbl2 { font-size: 13px; font-weight: 600; color: var(--text-2); margin-top: 2px; letter-spacing: .04em; }
 
-  .round-timer-value { font-size: 24px; font-weight: 700; letter-spacing: 0.02em; }
-  .round-timer-value.timer-critical { color: var(--status-critical); animation: timer-blink 1s step-start infinite; }
-  @keyframes timer-blink { 50% { opacity: 0.25; } }
+  /* ---------- Grid & blocks ---------- */
+  .grid-wrap { padding: 6px; }
+  .grid-stack-item-content.blk { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; inset: 4px !important; }
+  .blk-head { flex: none; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--border); cursor: grab; user-select: none; }
+  .blk-head:active { cursor: grabbing; }
+  .blk-head .grow { flex: 1; }
+  .xb-step { background: var(--panel-2); color: var(--text-2); border: 1px solid var(--border-2); border-radius: 6px; font: 600 12px Inter, system-ui, sans-serif; padding: 2px 4px; text-transform: none; letter-spacing: 0; }
+  .pm-word { color: #1652f0; }   /* Polymarket brand blue */
+  .tv-logo { display: flex; align-items: center; opacity: .55; --stroke: #d1d4dc; --fill: #0d0d10; } .tv-logo:hover { opacity: 1; } .tv-logo svg { width: 26px; height: 14px; }   /* attribution required by the chart library licence */
+  .pill { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border-2); background: var(--panel-2); color: var(--text-2); cursor: pointer; }
+  .pill.on { background: rgba(94,234,212,.12); border-color: rgba(94,234,212,.5); color: var(--accent); }
+  .pill.on.nolbl { background: transparent; border-style: dashed; }
+  .blk-body { flex: 1 1 auto; min-height: 0; position: relative; }
+  .grid-stack > .grid-stack-item > .ui-resizable-se { background: none; width: 16px; height: 16px; right: 6px !important; bottom: 6px !important; transform: none; }
+  .grid-stack > .grid-stack-item > .ui-resizable-se::after { content: ""; position: absolute; right: 2px; bottom: 2px; width: 8px; height: 8px; border-right: 2px solid var(--border-2); border-bottom: 2px solid var(--border-2); border-radius: 0 0 3px 0; }
+  .grid-stack > .grid-stack-item:hover > .ui-resizable-se::after { border-color: var(--text-3); }
+  .grid-stack-placeholder > .placeholder-content { background: rgba(94,234,212,.06) !important; border: 1px dashed rgba(94,234,212,.35); border-radius: 10px; inset: 4px !important; }
+  #stash { display: none; }
 
-  /* ---------- Price block: one bordered container, internal dividers ---------- */
-  .price-block { display: flex; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .price-item { flex: 1 1 0; min-width: 120px; padding: 10px 14px; border-right: 1px solid var(--border); }
-  .price-item:last-child { border-right: none; }
-  .price-label { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-  .price-value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); }
-  .price-sig { font-size: 12px; font-weight: 700; vertical-align: middle; }
-  .price-substat { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  /* Chart block: chart, then the round strip, then the signal strip */
+  .chart-area { position: absolute; inset: 0 0 64px 0; background: var(--chart-bg); }
+  .chart-el { position: absolute; inset: 0; }
+  .vlines { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .vline { position: absolute; top: 0; bottom: 26px; width: 0; }
+  .zones { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+  .zone { position: absolute; left: 0; border-top: 1px solid; border-bottom: 1px solid; }
+  .zone.res { background: rgba(234,57,67,.10); border-color: rgba(234,57,67,.45); }
+  .zone.sup { background: rgba(22,199,132,.10); border-color: rgba(22,199,132,.45); }
+  .zone span { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font: 600 10px var(--mono); white-space: nowrap; padding: 1px 5px; border-radius: 4px; background: var(--zone-lbl); }
+  .zone.res span { color: var(--down); } .zone.sup span { color: var(--up); }
+  .zone.z5 { opacity: .55; border-style: dashed; } .zone.z15 { opacity: .8; }
+  .zone.z15 span { left: 190px; } .zone.z5 span { left: 374px; }
+  .zone.z60 { border-width: 2px; } .zone.z60.res { background: rgba(234,57,67,.18); } .zone.z60.sup { background: rgba(22,199,132,.18); }
+  .strip { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--border); }
+  .strip::-webkit-scrollbar { display: none; }
+  .rounds { bottom: 0; height: 64px; overflow: hidden; padding: 0; cursor: grab; touch-action: pan-y; user-select: none; }
+  .rounds.drag { cursor: grabbing; }
+  .rtrack { position: absolute; left: 0; top: 0; bottom: 0; overflow: hidden; }
+  .rtrack .rp { position: absolute; top: 10px; justify-content: center; padding: 0 8px; min-width: 0; overflow: hidden; }
+  .rtrack .rp.tiny .tx { display: none; }
+  .rtrack .rp.tiny { padding: 0; }
+  .rpast { position: absolute; right: 6px; top: 10px; }
+  .rpast .rp { padding: 0 12px; font-size: 14px; }
+  .siglist { height: 100%; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 5px; padding: 8px 10px; scrollbar-width: thin; }
+  .siglist .empty { margin: auto; }
+  .strip-lbl { flex: none; font-size: 9px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); writing-mode: vertical-rl; transform: rotate(180deg); }
+  .rp { flex: none; height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--chip); color: var(--text); font-size: 16px; font-weight: 500; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rp:hover { background: var(--chip-h); }
+  .rp.sel { background: var(--sel-bg); color: var(--sel-fg); }
+  .rp .dot { width: 9px; height: 9px; border-radius: 50%; background: #f0524f; animation: pulse 1.4s ease-in-out infinite; }
+  .rp.fut { color: var(--text-2); cursor: default; }
+  .rp .chev { width: 14px; height: 14px; opacity: .8; }
+  .rp.past { padding: 0 8px 0 18px; gap: 10px; }
+  .rp.past .sep { width: 1px; height: 22px; background: var(--bar-off); }
+  .oc { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: #fff; flex: none; border: 0; cursor: pointer; padding: 0; }
+  .oc.up { background: #16a35e; } .oc.down { background: #e5383b; } .oc.wait { background: var(--bar-off); }
+  .oc.sel { box-shadow: 0 0 0 2px var(--sel-bg); }
+  .pop { position: absolute; bottom: 118px; z-index: 20; background: var(--pop); border: 1px solid var(--border-2); border-radius: 14px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.6); max-height: 300px; overflow-y: auto; min-width: 300px; display: none; }
+  .pop.open { display: block; }
+  .pop .it { display: grid; grid-template-columns: 70px 26px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .pop .it:hover { background: var(--pop-h); }
+  .pop .it .px { color: var(--text-2); font-size: 12px; }
+  .pop .it .df.up { color: var(--up); } .pop .it .df.down { color: var(--down); }
+  .schip { flex: none; max-width: 100%; height: 26px; display: flex; align-items: center; gap: 7px; padding: 0 11px; border-radius: 999px; background: var(--chip); font-size: 12px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .schip i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .schip .src { color: var(--text-2); }
+  .schip .d { font-weight: 600; }
+  .schip.up .d { color: var(--up); } .schip.down .d { color: var(--down); }
+  .schip .p { color: var(--text); font-weight: 600; }
+  .schip .tm { color: var(--text-3); }
+  .schip .src { min-width: 5.4em; } .schip .d { min-width: 4.4em; } .schip .p { min-width: 3.4em; text-align: right; } .schip .tm { min-width: 6.4em; }   /* one column: fields line up */
+  @media (hover: none) { .grid-stack-item.ui-resizable-autohide > .ui-resizable-handle { display: block !important; } }   /* touch: corner handle always visible */
+  .schip .rs { font-weight: 700; } .schip .rs.win { color: var(--up); } .schip .rs.loss { color: var(--down); } .schip .rs.wait { color: var(--text-3); }
+  .sfilt { flex: none; display: flex; gap: 4px; }
+  .sfilt button { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-3); font: 500 11px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .sfilt button i { width: 6px; height: 6px; border-radius: 50%; opacity: .4; }
+  .sfilt button.on { color: var(--text); background: var(--chip); } .sfilt button.on i { opacity: 1; }
+  .empty { font-size: 12px; color: var(--text-3); }
+  @keyframes pulse { 50% { opacity: .3; } }
 
-  .stat-row { display: flex; gap: 20px; margin-top: 12px; flex-wrap: wrap; }
+  /* Prices block */
+  .ex-list { padding: 4px 12px; overflow-y: auto; height: 100%; }
+  .ex-row { display: grid; grid-template-columns: 10px 1fr auto; gap: 4px 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .ex-row:last-child { border-bottom: 0; }
+  .ex-row.off { opacity: .4; }
+  .ex-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .ex-name { font-size: 13px; font-weight: 600; }
+  .ex-price { font-size: 15px; font-weight: 600; text-align: right; }
+  .ex-meta { grid-column: 2 / 4; display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); }
+  .badge { font-size: 11px; font-weight: 700; }
+  .badge.up { color: var(--up); } .badge.down { color: var(--down); } .badge.wait { color: var(--text-3); }
 
-  /* ---------- Flow gauges (b-mtf.txt style: segmented dominance bars) ---------- */
-  .gauge-panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 4px 16px; margin-top: 12px; }
-  .gauge-row { display: flex; align-items: center; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--border); }
-  .gauge-row:last-child { border-bottom: none; }
-  .gauge-label { flex: 0 0 210px; font-size: 12px; color: var(--text-secondary); }
-  .gauge-bidir, .gauge-uni { flex: 1 1 auto; display: flex; gap: 2px; align-items: stretch; min-width: 0; height: 14px; }
-  .gauge-half { flex: 1 1 0; display: flex; gap: 2px; min-width: 0; }
-  .gauge-divider { width: 1px; background: var(--baseline); flex: none; }
-  .gauge-seg { flex: 1 1 0; border-radius: 2px; border: 1px solid var(--border); background: transparent; min-width: 3px; transition: background 0.15s; }
-  .gauge-val { flex: 0 0 60px; text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .gauge-agg-value { flex: 1 1 auto; text-align: center; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .gauge-agg-status { flex: 0 0 100px; text-align: right; font-size: 12px; font-weight: 600; }
-  .stat-tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; min-width: 150px; }
-  .stat-tile-up, .stat-tile-down { border-color: transparent; }
-  .stat-tile-up { background: var(--status-good); }
-  .stat-tile-down { background: var(--status-critical); }
-  .stat-tile-up .stat-label, .stat-tile-up .stat-value,
-  .stat-tile-down .stat-label, .stat-tile-down .stat-value { color: #ffffff; }
-  .stat-label { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
-  .dot-twap { background: var(--series-twap); }
-  .dot-bybit { background: var(--series-bybit); }
-  .dot-binance { background: var(--series-binance); }
-  .dot-okx { background: var(--series-okx); }
-  .dash { width: 12px; height: 0; border-top: 2px dashed var(--text-primary); display: inline-block; flex: none; }
-  .stat-value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  /* Flow block */
+  .flow { padding: 4px 12px; height: 100%; overflow-y: auto; }
+  .g-row { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .g-row:last-child { border-bottom: 0; }
+  .g-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+  .g-top .num { font-weight: 600; color: var(--text); }
+  .g-bar { display: flex; gap: 3px; height: 10px; }
+  .g-half { flex: 1; display: flex; gap: 3px; }
+  .g-div { width: 1px; background: var(--text-3); }
+  .g-seg { flex: 1; border-radius: 2px; background: var(--seg-off); transition: background .15s, box-shadow .15s; }
 
-  #chart-wrap { margin: 12px 20px 20px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-  #chart { height: 58vh; width: 100%; position: relative; }
-  #vlines { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-  .vline { position: absolute; top: 0; bottom: 0; width: 0; }
-  .legend { display: flex; gap: 18px; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); flex-wrap: wrap; }
-  .legend-item { display: flex; align-items: center; gap: 6px; }
+  /* Order books (exchange style: asks above, spread, bids below; bars = cumulative size) */
+  .ob { height: 100%; display: flex; flex-direction: column; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ob-empty { margin: auto; }
+  .ob.stale .ob-side { opacity: .45; } .ob.stale .ob-mid small { color: #f0b429; }
+  .ob-hd, .ob-row { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 0 12px; }
+  .ob-hd { flex: none; height: 24px; align-items: center; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+  .ob-hd span:not(:first-child), .ob-row span:not(:first-child) { text-align: right; }
+  .ob-side { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .ob-side.asks { justify-content: flex-end; }
+  .ob-row { position: relative; height: 17px; align-items: center; flex: none; }
+  .ob-row span { position: relative; z-index: 1; }
+  .ob-bar { position: absolute; top: 1px; bottom: 1px; right: 0; display: flex; justify-content: flex-end; }
+  .ob-bar i { display: block; height: 100%; }
+  .asks .ob-row .px { color: var(--down); } .bids .ob-row .px { color: var(--up); }
+  .asks .ob-bar i { background: rgba(234,57,67,.16); } .bids .ob-bar i { background: rgba(22,199,132,.16); }
+  .ob-row.big span:nth-child(2) { font-weight: 700; color: var(--text); }
+  .ob-mid { flex: none; height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 13px; }
+  .ob-mid b { font-size: 15px; } .ob-mid small { color: var(--text-3); font-size: 11px; }
+  .ob-legend { flex: none; display: flex; gap: 12px; padding: 4px 12px; font-size: 11px; color: var(--text-3); border-top: 1px solid var(--border); }
+  .ob-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+  .soon { height: 100%; display: grid; place-items: center; text-align: center; color: var(--text-3); font-size: 13px; padding: 16px; }
+  .soon b { display: block; color: var(--text-2); font-size: 14px; margin-bottom: 4px; }
+
+  /* ---------- Settings drawer ---------- */
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(320px, 88vw); background: var(--drawer); border-left: 1px solid var(--border); z-index: 50; transform: translateX(100%); transition: transform .2s ease; display: flex; flex-direction: column; }
+  .drawer.open { transform: none; box-shadow: -12px 0 40px rgba(0,0,0,.5); }
+  .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 49; display: none; }
+  .backdrop.open { display: block; }
+  .dr-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); font-weight: 700; }
+  .dr-body { padding: 8px 16px 24px; overflow-y: auto; }
+  .dr-sec { margin-top: 16px; }
+  .prof { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 5px 0; }
+  .prof input { min-width: 0; background: var(--panel-2); border: 1px solid var(--border-2); border-radius: 6px; color: var(--text); font: 500 13px Inter, system-ui, sans-serif; padding: 5px 8px; }
+  .prof small { grid-column: 1 / 4; color: var(--text-3); font-size: 11px; margin-top: -2px; }
+  .prof .btn { padding: 5px 10px; }
+  .dr-sec { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .dr-sec h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+  .dr-sec h4::after { content: '▾'; font-size: 13px; transition: transform .15s; }
+  .dr-sec:not(.open) h4::after { transform: rotate(-90deg); }
+  .dr-sec:not(.open) h4 { margin-bottom: 4px; }
+  .dr-sec h4:hover { color: var(--text); }
+  .dr-in { overflow: hidden; }
+  .dr-sec:not(.open) .dr-in { display: none; }
+  .dr-note { font-size: 11px; color: var(--text-3); line-height: 1.4; margin: 4px 0 0; }
+  .opt { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .opt .l { display: flex; align-items: center; gap: 8px; }
+  .opt.disabled { opacity: .45; cursor: default; }
+  .opt small { color: var(--text-3); font-size: 11px; }
+  .sw { position: relative; width: 36px; height: 20px; flex: none; }
+  .sw input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .sw span { position: absolute; inset: 0; border-radius: 20px; background: var(--sw-off); transition: background .15s; }
+  .sw span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--sw-knob); transition: transform .15s; }
+  .sw input:checked + span { background: var(--accent); }
+  .sw input:checked + span::after { transform: translateX(16px); background: #fff; }
+  .radio { width: 16px; height: 16px; accent-color: var(--accent); }
+  .dr-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .btn { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--panel-2); cursor: pointer; font-size: 13px; font-weight: 600; }
+  .btn:hover { border-color: var(--text-3); }
+  select { background: var(--panel-2); color: var(--text); border: 1px solid var(--border-2); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 13px; }
+
+  .foot { padding: 6px 16px 14px; font-size: 11px; color: var(--text-3); display: flex; flex-direction: column; gap: 4px; }
+  .foot-name { color: var(--text-2); font-weight: 600; }
+  .foot a { color: var(--text-3); }
+
+  /* Laptop / tablet widths: keep the top bar and the shelf on one line. */
+  @media (min-width: 769px) and (max-width: 1280px) {
+    .net { gap: 8px; margin-right: 8px; } .net .unit, .net .nm, .brand small { display: none; } .net .ns { display: inline; color: var(--text-3); }
+    .market { gap: 14px; } .sigbox { min-width: 12em; }
+    .mk-stat .val { font-size: 28px; }
+    .mk-timer { gap: 14px; } .mk-timer .val { font-size: 36px; }
+  }
+  @media (max-width: 768px) {
+    .sigbox { min-width: 0; flex: 1; }
+    .blk-head:has(.pill) > span:first-child { display: none; }
+    .topbar { padding: 0 10px; gap: 8px; }
+    .brand small { display: none; }
+    .market { gap: 8px 14px; padding: 8px 10px; }
+    .market .coin { width: 34px; height: 34px; font-size: 20px; border-radius: 8px; }
+    .mk-timer { gap: 10px; }
+    .mk-timer .val { font-size: 26px; }
+    .mk-timer .lbl2 { font-size: 10px; }
+    .sigbox { padding: 6px 10px; }
+    .sigbox .sub, #mk-spread { display: none; }
+    .mk-title { gap: 12px; }
+    .coin { width: 46px; height: 46px; font-size: 26px; border-radius: 10px; }
+    .mk-name { font-size: 21px; }
+    .mk-sub { font-size: 13px; }
+    .mk-stat .lbl { font-size: 12px; }
+    .mk-stat .val { font-size: 26px; }
+    .mk-small .val { font-size: 18px; }
+    .mk-div { display: none; }
+    .mk-timer { margin-left: auto; gap: 14px; }
+    .mk-timer .val { font-size: 32px; }
+    .rp { height: 40px; padding: 0 16px; font-size: 15px; }
+    .grid-wrap { padding: 2px; }
+  }
 </style>
 </head>
 <body>
-<div class="app">
-  <aside id="sidebar">
-    <div class="sidebar-header">
-      <span class="sidebar-title">Settings</span>
-      <button id="sidebar-toggle" title="Collapse/expand">⟨</button>
-    </div>
-    <div class="sidebar-body">
-      <div class="ctrl-group">
-        <div class="ctrl-label">Theme</div>
-        <div class="tf-toggle">
-          <button class="tf-btn" data-theme-btn="auto">System</button>
-          <button class="tf-btn" data-theme-btn="light">Light</button>
-          <button class="tf-btn" data-theme-btn="dark">Dark</button>
-        </div>
-      </div>
-      <div class="ctrl-group">
-        <div class="ctrl-label">Market timeframe</div>
-        <div class="tf-toggle">
-          <button id="tf-5m" class="tf-btn">5m</button>
-          <button id="tf-15m" class="tf-btn">15m</button>
-        </div>
-      </div>
-      <div class="ctrl-group">
-        <div class="ctrl-label">Comparison sources</div>
-        <label class="check-row"><input type="checkbox" id="ex-bybit"><span class="dot dot-bybit"></span>Bybit</label>
-        <label class="check-row"><input type="checkbox" id="ex-binance"><span class="dot dot-binance"></span>Binance</label>
-        <label class="check-row"><input type="checkbox" id="ex-okx"><span class="dot dot-okx"></span>OKX</label>
-      </div>
-      <div class="ctrl-group">
-        <div class="ctrl-label">Strike line</div>
-        <label class="ctrl-row">Color <input type="color" id="c-strike"></label>
-        <label class="ctrl-row">Width <input type="range" id="w-strike" min="1" max="4" step="1"></label>
-      </div>
-      <div class="ctrl-group">
-        <div class="ctrl-label">Round boundaries</div>
-        <label class="ctrl-row">Color <input type="color" id="c-boundary"></label>
-        <label class="ctrl-row">Width <input type="range" id="w-boundary" min="1" max="4" step="1"></label>
-      </div>
-      <div class="ctrl-group">
-        <div class="ctrl-label"><label><input type="checkbox" id="toggle-stopline">Stop line (round end)</label></div>
-        <label class="ctrl-row">Color <input type="color" id="c-stopline"></label>
-        <label class="ctrl-row">Width <input type="range" id="w-stopline" min="1" max="4" step="1"></label>
-      </div>
-    </div>
-  </aside>
-
-  <main id="main">
-    <header>
-      <div class="title-row">
-        <h1>BTC/USD: Bybit / Binance / OKX vs Polymarket</h1>
-        <div class="title-time" id="v-utc">—</div>
-      </div>
-
-      <div class="price-block">
-        <div class="price-item">
-          <div class="price-label"><span class="dot dot-bybit"></span>Bybit</div>
-          <div class="price-value"><span id="v-bybit">—</span> <span class="price-sig" id="v-bybit-sig"></span></div>
-          <div class="price-substat">Successful <span id="v-bybit-correct">—</span> · Win rate <span id="v-bybit-winrate">—</span></div>
-        </div>
-        <div class="price-item">
-          <div class="price-label"><span class="dot dot-binance"></span>Binance</div>
-          <div class="price-value"><span id="v-binance">—</span> <span class="price-sig" id="v-binance-sig"></span></div>
-          <div class="price-substat">Successful <span id="v-binance-correct">—</span> · Win rate <span id="v-binance-winrate">—</span></div>
-        </div>
-        <div class="price-item">
-          <div class="price-label"><span class="dot dot-okx"></span>OKX</div>
-          <div class="price-value"><span id="v-okx">—</span> <span class="price-sig" id="v-okx-sig"></span></div>
-          <div class="price-substat">Successful <span id="v-okx-correct">—</span> · Win rate <span id="v-okx-winrate">—</span></div>
-        </div>
-        <div class="price-item">
-          <div class="price-label"><span class="dot dot-twap"></span>Polymarket</div>
-          <div class="price-value" id="v-twap">—</div>
-        </div>
-        <div class="price-item">
-          <div class="price-label"><span class="dash"></span>Round strike</div>
-          <div class="price-value" id="v-strike">—</div>
-        </div>
-      </div>
-
-      <div class="stat-row">
-        <div class="stat-tile">
-          <div class="stat-label">Deviation (Polymarket − strike)</div>
-          <div class="stat-value" id="v-deviation">—</div>
-        </div>
-        <div class="stat-tile stat-tile-up">
-          <div class="stat-label">UP</div>
-          <div class="stat-value" id="v-up">—</div>
-        </div>
-        <div class="stat-tile stat-tile-down">
-          <div class="stat-label">DOWN</div>
-          <div class="stat-value" id="v-down">—</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-label">Round ends in</div>
-          <div class="stat-value round-timer-value" id="v-round-timer">—:—</div>
-        </div>
-        <div class="stat-tile" id="tile-signal">
-          <div class="stat-label">Signal</div>
-          <div class="stat-value" id="v-signal">—</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-label">Successful</div>
-          <div class="stat-value" id="v-signal-correct">—</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-label">Win rate</div>
-          <div class="stat-value" id="v-signal-winrate">—</div>
-        </div>
-      </div>
-
-
-      <div class="gauge-panel">
-        <div class="gauge-row">
-          <div class="gauge-label">Volume Flow Intensity</div>
-          <div class="gauge-bidir">
-            <div class="gauge-half" id="g-flow-left"></div>
-            <div class="gauge-divider"></div>
-            <div class="gauge-half" id="g-flow-right"></div>
-          </div>
-          <div class="gauge-val" id="v-flow">—</div>
-        </div>
-        <div class="gauge-row">
-          <div class="gauge-label">Climax Percentile (Volume)</div>
-          <div class="gauge-uni" id="g-climax-vol"></div>
-          <div class="gauge-val" id="v-climax-vol">—</div>
-        </div>
-        <div class="gauge-row">
-          <div class="gauge-label">Climax Percentile (Delta)</div>
-          <div class="gauge-uni" id="g-climax-delta"></div>
-          <div class="gauge-val" id="v-climax-delta">—</div>
-        </div>
-        <div class="gauge-row">
-          <div class="gauge-label">Aggregated Power</div>
-          <div class="gauge-agg-value" id="v-agg-power">—</div>
-          <div class="gauge-agg-status" id="v-agg-status">—</div>
-        </div>
-      </div>
-    </header>
-
-    <div id="chart-wrap">
-      <div id="chart"></div>
-      <div class="legend">
-        <div class="legend-item"><span class="dot dot-bybit"></span>Bybit BTC-USDT perp</div>
-        <div class="legend-item"><span class="dot dot-binance"></span>Binance BTC-USDT perp</div>
-        <div class="legend-item"><span class="dot dot-okx"></span>OKX BTC-USDT perp</div>
-        <div class="legend-item"><span class="dot dot-twap"></span>Polymarket (30s TWAP)</div>
-        <div class="legend-item"><span class="dash"></span>Round strike</div>
-        <div class="legend-item">┊ round boundary / ┊ stop line (current round end)</div>
-        <div class="legend-item">UP/DOWN — current round's best ask (0-1, off-chart)</div>
-        <div class="legend-item">Gauges above — real Bybit+Binance+OKX PERPETUAL FUTURES trades (aggressor side), updated 4x/sec</div>
-      </div>
-    </div>
-  </main>
+<div class="topbar">
+  <div class="brand">&gt;_ episode <b>lab</b><small>BTC rounds · demo</small></div>
+  <div class="seg" id="tf"><button data-tf="5m">5M</button><button data-tf="15m">15M</button></div>
+  <div class="spacer"></div>
+  <div class="lw" id="lw">
+    <button class="live" id="live" type="button" title="Connection status: click to show answer times"><i></i><span>Connecting</span></button>
+    <div class="net" id="net" title="Connection: answer time of a small API request from the dashboard server to each data source, every 5 s (green ≤ 350 ms, yellow ≤ 900 ms, red: slow or no answer). You = this device to the server."></div>
+  </div>
+  <button class="icon-btn" id="open-settings" aria-label="Settings" title="Settings">⚙</button>
 </div>
 
+<div class="market">
+  <div class="mk-title">
+    <div class="coin">₿</div>
+    <div>
+      <div class="mk-name">Bitcoin Up or Down — <span id="mk-tf">5M</span></div>
+      <div class="mk-sub" id="mk-range">—</div>
+    </div>
+  </div>
+  <div class="mk-stat"><div class="lbl">Price to beat</div><div class="val num" id="mk-strike">—</div></div>
+  <div class="mk-div"></div>
+  <div class="mk-stat"><div class="lbl" style="color:var(--twap)">Current · TWAP 60s<span class="dl" id="mk-dl"></span></div><div class="val num" id="mk-twap" style="color:var(--twap)">—</div></div>
+  <div class="mk-stat mk-small"><div class="lbl">Up / Down</div><div class="val num"><span id="mk-up" style="color:var(--up)">—</span> <span style="color:var(--text-3)">/</span> <span id="mk-down" style="color:var(--down)">—</span></div><div class="sub num" id="mk-spread">—</div></div>
+  <div class="mk-stat mk-small sigbox" id="mk-sig"><div class="lbl">Signal · next round</div><div class="val num" id="mk-sig-v">—</div><div class="sub num" id="mk-sig-s">—</div></div>
+  <div class="mk-timer" id="mk-timer">
+    <div class="mk-stat"><div class="val num" id="mk-min">--</div><div class="lbl2">MIN</div></div>
+    <div class="mk-stat"><div class="val num" id="mk-sec">--</div><div class="lbl2">SEC</div></div>
+  </div>
+</div>
+
+<div class="grid-wrap"><div class="grid-stack" id="grid"></div></div>
+<div id="stash">
+  <div class="grid-stack-item" gs-id="chart"><div class="grid-stack-item-content blk">
+    <div class="blk-head"><span>Round chart</span><a class="tv-logo" href="https://www.tradingview.com/" target="_blank" rel="noopener" title="Charts by TradingView Lightweight Charts™"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 19" width="35" height="19" fill="none"><g fill-rule="evenodd" clip-path="url(#a)" clip-rule="evenodd"><path fill="var(--stroke)" d="M2 0H0v10h6v9h21.4l.5-1.3 6-15 1-2.7H23.7l-.5 1.3-.2.6a5 5 0 0 0-7-.9V0H2Zm20 17h4l5.2-13 .8-2h-7l-1 2.5-.2.5-1.5 3.8-.3.7V17Zm-.8-10a3 3 0 0 0 .7-2.7A3 3 0 1 0 16.8 7h4.4ZM14 7V2H2v6h6v9h4V7h2Z"/><path fill="var(--fill)" d="M14 2H2v6h6v9h6V2Zm12 15h-7l6-15h7l-6 15Zm-7-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></g><defs><clipPath id="a"><path fill="var(--stroke)" d="M0 0h35v19H0z"/></clipPath></defs></svg></a><span class="grow"></span><button class="pill" data-zs="5" title="Zone 5 (5 s bars). Click: zones with labels → zones only → off">Zone 5</button><button class="pill" data-zs="15" title="Zone 15 (15 s bars). Click: zones with labels → zones only → off">Zone 15</button><button class="pill" data-zs="60" title="Zone 60 (1 min bars (stronger)). Click: zones with labels → zones only → off">Zone 60</button><button class="pill" id="candle-btn" title="Show candles of one exchange">Candles</button></div>
+    <div class="blk-body">
+      <div class="chart-area"><div class="chart-el" id="chart"></div><div class="zones" id="zones"></div><div class="vlines" id="vlines"></div></div>
+      <div class="strip rounds" id="rounds"></div>
+      <div class="pop" id="pop"></div>
+    </div>
+  </div></div>
+  <div class="grid-stack-item" gs-id="signals"><div class="grid-stack-item-content blk">
+    <div class="blk-head"><span class="grow">Signals</span><span class="sfilt" id="sig-filt"></span></div>
+    <div class="blk-body"><div class="siglist" id="signals"><span class="empty">Signals will appear here</span></div></div>
+  </div></div>
+  <div class="grid-stack-item" gs-id="exchanges"><div class="grid-stack-item-content blk">
+    <div class="blk-head">Prices</div>
+    <div class="blk-body"><div class="ex-list" id="ex-list"></div></div>
+  </div></div>
+  <div class="grid-stack-item" gs-id="flow"><div class="grid-stack-item-content blk">
+    <div class="blk-head">Flow · perp futures</div>
+    <div class="blk-body"><div class="flow">
+      <div class="g-row"><div class="g-top"><span>Volume Flow Intensity</span><span class="num" id="v-flow">—</span></div><div class="g-bar"><div class="g-half" id="g-flow-l"></div><div class="g-div"></div><div class="g-half" id="g-flow-r"></div></div></div>
+      <div class="g-row"><div class="g-top"><span>Climax Percentile (Volume)</span><span class="num" id="v-cvol">—</span></div><div class="g-bar" id="g-cvol"></div></div>
+      <div class="g-row"><div class="g-top"><span>Climax Percentile (Delta)</span><span class="num" id="v-cdelta">—</span></div><div class="g-bar" id="g-cdelta"></div></div>
+      <div class="g-row"><div class="g-top"><span>Aggregated Power</span><span class="num" id="v-agg">—</span></div><div class="g-bar" id="g-agg"></div></div>
+    </div></div>
+  </div></div>
+  <div class="grid-stack-item" gs-id="book"><div class="grid-stack-item-content blk">
+    <div class="blk-head"><span class="grow"><span class="pm-word">Polymarket</span> book</span><button class="pill" data-pmside="up" title="Book of the UP token">Up</button><button class="pill" data-pmside="down" title="Book of the DOWN token">Down</button></div>
+    <div class="blk-body"><div class="ob" id="pm-ob"><div class="empty ob-empty">Loading the book…</div></div></div>
+  </div></div>
+  <div class="grid-stack-item" gs-id="xbook"><div class="grid-stack-item-content blk">
+    <div class="blk-head"><span class="grow">Exchange book · perp</span><button class="pill" data-xbex="bybit">Bybit</button><button class="pill" data-xbex="binance">Binance</button><button class="pill" data-xbex="okx">OKX</button><button class="pill" data-xbex="all" title="Three books summed: each moved to the common mid">All</button><select class="xb-step" id="xb-step" title="Price step: levels are grouped by this step"><option value="0.1">$0.1</option><option value="1">$1</option><option value="5">$5</option><option value="10">$10</option></select></div>
+    <div class="blk-body"><div class="ob" id="x-ob"><div class="empty ob-empty">Loading the book…</div></div></div>
+  </div></div>
+</div>
+
+<div class="foot">
+  <span><b>Frozen demo.</b> Recorded snapshot, not live data: the clock, prices and order books do not move.</span>
+  <span><b>Analytics only. Not financial advice</b>, not an offer or a recommendation to buy, sell or trade. Signals and win rates describe the past and do not predict results.</span>
+  <span>Data can be delayed, incomplete or wrong. Check the price on Polymarket before any action. Prediction markets carry a high risk of loss; use them only where it is legal for you.</span>
+  <span><span id="twap-note">TWAP line: own 60 s TWAP of Pyth BTC/USD. Polymarket settles rounds on Chainlink BTC/USD, so values can differ.</span> Price to beat and round results: Polymarket.</span>
+  <span>Not affiliated with or endorsed by Polymarket, Chainlink, Pyth, Binance, Bybit or OKX. Names are used only to identify data sources.</span>
+  <span class="foot-name">Polymarket Setup Dashboard v2.0 · Episode Lab</span>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer">
+  <div class="dr-head"><span>Settings</span><button class="icon-btn" id="close-settings" aria-label="Close">✕</button></div>
+  <div class="dr-body">
+    <div class="dr-sec"><h4>Theme</h4>
+      <div class="seg theme-seg"><button data-theme-btn="auto">System</button><button data-theme-btn="light">Light</button><button data-theme-btn="dark">Dark</button></div>
+    </div>
+    <div class="dr-sec"><h4>Blocks</h4><div id="opt-blocks"></div>
+      <label class="opt"><span class="l">Connection status (top bar)</span><span class="sw"><input type="checkbox" id="net-on"><span></span></span></label>
+      <div class="dr-btns"><button class="btn" id="show-all">Show all</button><button class="btn" id="reset-layout">Reset layout</button></div>
+    </div>
+    <div class="dr-sec"><h4>Layout profiles</h4><div id="opt-prof"></div>
+      <p class="dr-note">A profile keeps everything: which blocks are on, their places and sizes, chart, zones, signals and book settings. Profiles are stored on the server, so a profile saved on the computer can be applied on the phone and back.</p>
+    </div>
+    <div class="dr-sec"><h4>Chart: exchange lines</h4><div id="opt-lines"></div>
+      <label class="opt"><span class="l">Grid</span><span class="sw"><input type="checkbox" id="g-on"><span></span></span></label>
+      <label class="opt"><span class="l">Gradient under the TWAP line</span><span class="sw"><input type="checkbox" id="f-on"><span></span></span></label>
+    </div>
+    <div class="dr-sec"><h4>Chart: candles mode</h4>
+      <label class="opt"><span class="l">Show candles</span><span class="sw"><input type="checkbox" id="c-on"><span></span></span></label>
+      <div id="opt-cex"></div>
+      <label class="opt"><span class="l">Step</span><select id="c-step"><option value="1">1 s</option><option value="5">5 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option></select></label>
+      <p class="dr-note">Candles of one exchange replace the exchange lines. The TWAP line and the price to beat stay.</p>
+    </div>
+    <div class="dr-sec"><h4>Signals</h4><div id="opt-sig"></div>
+      <p class="dr-note">Which signal sources the Signals block shows. ✓ / ✗ — the official Polymarket result of the round; … — the round is not finished.</p>
+    </div>
+    <div class="dr-sec"><h4>Support / resistance zones</h4>
+      <label class="opt"><span class="l">Zone 5 (5 s bars)</span><span class="sw"><input type="checkbox" data-zo="5"><span></span></span></label>
+      <label class="opt"><span class="l">Zone 15 (15 s bars)</span><span class="sw"><input type="checkbox" data-zo="15"><span></span></span></label>
+      <label class="opt"><span class="l">Zone 60 (1 min bars)</span><span class="sw"><input type="checkbox" data-zo="60"><span></span></span></label>
+      <div id="opt-zex"></div>
+      <p class="dr-note">Zones are found automatically on the chosen exchange, last 150 bars of each step. The Zone button on the chart cycles: zones with labels → zones only → off. A higher step gives a stronger zone: Zone 60 is drawn bolder, Zone 5 dashed. ×N in a label is the number of price turns inside the zone. Polymarket prices are not used.</p>
+    </div>
+  </div>
+</aside>
+
 <script>
-const style = getComputedStyle(document.documentElement);
-const col = (name) => style.getPropertyValue(name).trim();
-const themePref = (() => { try { return localStorage.getItem('theme') || 'auto'; } catch (e) { return 'auto'; } })();
-const isDark = themePref === 'dark' || (themePref !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-document.querySelectorAll('[data-theme-btn]').forEach(b => {
-  if (b.dataset.themeBtn === themePref) b.classList.add('active');
-  b.addEventListener('click', () => {
-    try { if (b.dataset.themeBtn === 'auto') localStorage.removeItem('theme'); else localStorage.setItem('theme', b.dataset.themeBtn); } catch (e) {}
+(() => {
+'use strict';
+// ================= Settings (saved in the browser) =================
+const KEY = 'episode-rounds-v2';
+const BLOCKS = [
+  { id: 'chart',     name: 'Round chart' },
+  { id: 'exchanges', name: 'Prices' },
+  { id: 'flow',      name: 'Flow gauges' },
+  { id: 'book',      name: 'Polymarket book' },
+  { id: 'xbook',     name: 'Exchange book' },
+  { id: 'signals',   name: 'Signals' },
+];
+const DEFAULT_LAYOUT = {
+  chart:     { x: 0, y: 0,  w: 8, h: 15 },
+  exchanges: { x: 8, y: 0,  w: 4, h: 8 },
+  flow:      { x: 8, y: 8,  w: 4, h: 7 },
+  signals:   { x: 0, y: 15, w: 12, h: 4 },
+  book:      { x: 0, y: 19, w: 6, h: 11 },
+  xbook:     { x: 6, y: 19, w: 6, h: 11 },
+};
+const DEFAULTS = {
+  tf: '5m',
+  blocks: { chart: true, exchanges: true, flow: true, book: true, xbook: true, signals: true }, pmSide: 'up', xbEx: 'all', xbStep: 10,
+  layout: DEFAULT_LAYOUT,
+  lines: { bybit: true, binance: true, okx: false },
+  candles: false, candleEx: 'binance', candleStep: 15, netOn: true, drOpen: { Blocks: true }, sigSrc: { poly: true, bybit: true, binance: false, okx: false }, zoneSet: { 5: 0, 15: 0, 60: 0 }, zoneEx: 'bybit', fill: true, grid: false,
+};
+let S;
+try { S = Object.assign(structuredClone(DEFAULTS), JSON.parse(localStorage.getItem(KEY) || '{}')); delete S.phoneH; if (S.zones) { S.zoneSet = { 5: false, 15: true, 60: false }; } delete S.zones; for (const k in S.zoneSet) S.zoneSet[k] = S.zoneSet[k] === true ? (S.zoneLabels === false ? 2 : 1) : (+S.zoneSet[k] || 0); delete S.zoneLabels; }
+catch (e) { S = structuredClone(DEFAULTS); }
+S.blocks = Object.assign({}, DEFAULTS.blocks, S.blocks);
+S.layout = Object.assign({}, DEFAULT_LAYOUT, S.layout);
+S.lines = Object.assign({}, DEFAULTS.lines, S.lines);
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+const TF = S.tf === '15m' ? '15m' : '5m';
+const RS = TF === '15m' ? 900 : 300;                  // round length, s (epoch-aligned)
+const TWAP_SRC = 'twap15';                            // pricechart's 60 s TWAP of Pyth
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { twap: css('--twap'), bybit: css('--bybit'), binance: css('--binance'), okx: css('--okx'), up: css('--up'), down: css('--down'), text3: css('--text-3'), grid: css('--grid'), strike: css('--strike'), cross: css('--cross'), crossBg: css('--cross-bg'), border: css('--border'), text2: css('--text-2'), sigOff: css('--sig-off'), vline: css('--vline') };
+const EXN = { bybit: 'Bybit', binance: 'Binance', okx: 'OKX', poly: 'TWAP 60s' };
+const $ = id => document.getElementById(id);
+const isMobile = () => matchMedia('(max-width: 768px)').matches;
+
+const fmtUsd = v => v == null ? '—' : '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtC = v => v == null ? '—' : (v * 100).toFixed(1) + '¢';
+const TZ = 'America/New_York';   // Polymarket shows round times in ET
+const hm = sec => new Date(sec * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
+const hms = sec => new Date(sec * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: TZ });
+const pad = n => String(n).padStart(2, '0');
+
+// ================= Grid: blocks on/off from settings, resize by the corner =================
+const grid = GridStack.init({
+  column: 12, cellHeight: 40, margin: 0, float: false, animate: true,
+  handle: '.blk-head', resizable: { handles: 'se' },
+  columnOpts: { breakpointForWindow: true, breakpoints: [{ w: 768, c: 1, layout: 'list' }] },
+}, '#grid');
+const stash = $('stash');
+const itemEl = id => document.querySelector(`.grid-stack-item[gs-id="${id}"]`);
+function showBlock(id) {
+  const el = itemEl(id);
+  if (el.gridstackNode) return;
+  let p = S.layout[id] || DEFAULT_LAYOUT[id];
+  if ((id === 'book' || id === 'xbook') && p.h < 10) p = Object.assign({}, p, { h: 11 });   // older saved layouts: books were 6 rows tall
+  grid.el.appendChild(el);
+  grid.makeWidget(el, { id, x: p.x, y: p.y, w: p.w, h: p.h, minW: 2, minH: 3 });
+}
+function hideBlock(id) {
+  const el = itemEl(id);
+  if (!el.gridstackNode) return;
+  grid.removeWidget(el, false);
+  stash.appendChild(el);
+}
+function saveLayout() {
+  if (grid.getColumn() !== 12) return;
+  for (const n of grid.engine.nodes) S.layout[n.id] = { x: n.x, y: n.y, w: n.w, h: n.h };
+  save();
+}
+grid.batchUpdate();
+for (const b of BLOCKS) if (S.blocks[b.id]) showBlock(b.id);
+grid.batchUpdate(false);
+grid.on('change', saveLayout);
+// Auto-snap: a block made wider by the corner takes the rest of the row at once (other blocks move down).
+let rsW = 0;
+grid.on('resizestart', (e, el) => { rsW = el.gridstackNode ? el.gridstackNode.w : 0; });
+grid.on('resizestop', (e, el) => {
+  const n = el.gridstackNode;
+  if (n && grid.getColumn() === 1) { S.phH = S.phH || {}; S.phH[n.id] = n.h; save(); return; }   // phone: own block heights, set by the user only
+  if (!n || grid.getColumn() !== 12 || n.w <= rsW) return;
+  const full = 12 - n.x;
+  if (n.w < full) grid.update(el, { w: full });
+});
+const PHONE_ORDER = ['chart', 'signals', 'exchanges', 'flow', 'book', 'xbook'];
+function phoneOrder() {
+  if (grid.getColumn() !== 1) return;
+  let y = 0;
+  grid.batchUpdate();
+  for (const id of PHONE_ORDER) {
+    const el = itemEl(id);
+    if (!el.gridstackNode) continue;
+    const h = (S.phH && S.phH[id]) || (id === 'signals' ? Math.max(8, el.gridstackNode.h) : el.gridstackNode.h);
+    grid.update(el, { x: 0, y, h });
+    y += h;
+  }
+  grid.batchUpdate(false);
+}
+phoneOrder(); setTimeout(phoneOrder, 300);   // the grid switches to 1 column a moment after start
+let phoneT; addEventListener('resize', () => { clearTimeout(phoneT); phoneT = setTimeout(phoneOrder, 200); });
+
+// ================= Settings drawer =================
+const drawer = $('drawer'), backdrop = $('backdrop');
+const openDrawer = o => { drawer.classList.toggle('open', o); backdrop.classList.toggle('open', o); };
+$('open-settings').onclick = () => openDrawer(true);
+$('close-settings').onclick = backdrop.onclick = () => openDrawer(false);
+
+const sw = checked => `<span class="sw"><input type="checkbox" ${checked ? 'checked' : ''}><span></span></span>`;
+function renderOptions() {
+  $('opt-blocks').innerHTML = BLOCKS.map(b => `<label class="opt" data-block="${b.id}"><span class="l">${b.name}${b.soon ? ' <small>next phase</small>' : ''}</span>${sw(S.blocks[b.id])}</label>`).join('');
+  $('opt-lines').innerHTML = `<div class="opt disabled"><span class="l"><span class="ex-dot" style="background:${C.twap}"></span>BTC TWAP 60s <small>main, always on</small></span></div>` +
+    ['bybit', 'binance', 'okx'].map(k => `<label class="opt ${S.candles ? 'disabled' : ''}" data-line="${k}"><span class="l"><span class="ex-dot" style="background:${C[k]}"></span>${EXN[k]}</span>${sw(S.lines[k])}</label>`).join('');
+  $('opt-cex').innerHTML = ['bybit', 'binance', 'okx'].map(k => `<label class="opt" data-cex="${k}"><span class="l"><span class="ex-dot" style="background:${C[k]}"></span>${EXN[k]} candles</span><input class="radio" type="radio" name="cex" ${S.candleEx === k ? 'checked' : ''}></label>`).join('');
+  $('c-on').checked = S.candles;
+  $('c-step').value = String(S.candleStep);
+  $('candle-btn').classList.toggle('on', S.candles);
+  $('candle-btn').textContent = S.candles ? `Candles · ${EXN[S.candleEx]}` : 'Candles';
+  for (const el of document.querySelectorAll('[data-zo]')) el.checked = !!S.zoneSet[el.dataset.zo];
+  $('opt-zex').innerHTML = ['bybit', 'binance', 'okx'].map(k => `<label class="opt" data-zex="${k}"><span class="l"><span class="ex-dot" style="background:${C[k]}"></span>Zones on ${EXN[k]}</span><input class="radio" type="radio" name="zex" ${S.zoneEx === k ? 'checked' : ''}></label>`).join('');
+  $('f-on').checked = S.fill !== false;
+  $('g-on').checked = !!S.grid;
+  for (const b of document.querySelectorAll('[data-zs]')) { const v = S.zoneSet[b.dataset.zs]; b.classList.toggle('on', v > 0); b.classList.toggle('nolbl', v === 2); }
+}
+renderOptions();
+// Settings sections fold: a click on a section title opens or closes it (state is saved)
+for (const sec of document.querySelectorAll('.dr-sec')) {
+  const h = sec.querySelector('h4'), inner = document.createElement('div');
+  inner.className = 'dr-in';
+  while (h.nextSibling) inner.appendChild(h.nextSibling);
+  sec.appendChild(inner);
+  const key = h.textContent;
+  sec.classList.toggle('open', !!(S.drOpen || {})[key]);
+  h.onclick = () => { S.drOpen = S.drOpen || {}; S.drOpen[key] = !S.drOpen[key]; sec.classList.toggle('open', S.drOpen[key]); save(); };
+}
+// Layout profiles (3 slots, kept on the server for all devices)
+let profiles = {};
+function renderProfiles() {
+  $('opt-prof').innerHTML = ['1', '2', '3'].map(k => {
+    const p = profiles[k];
+    const when = p ? new Date(p.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · ' + (p.dev || '') : 'empty';
+    return `<div class="prof" data-pf="${k}"><input value="${(p && p.name) || 'Profile ' + k}" maxlength="24" aria-label="Profile name"><button class="btn" data-act="save">Save</button><button class="btn" data-act="apply" ${p ? '' : 'disabled'}>Apply</button><small>${when}</small></div>`;
+  }).join('');
+}
+function loadProfiles() { fetch('api/profiles').then(r => r.json()).then(d => { profiles = d || {}; renderProfiles(); }).catch(() => {}); }
+$('opt-prof').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const row = b.closest('[data-pf]'), k = row.dataset.pf;
+  if (b.dataset.act === 'save') {
+    saveLayout();
+    const body = { name: row.querySelector('input').value.trim() || 'Profile ' + k, at: Date.now(), dev: isMobile() ? 'phone' : 'computer', s: S };
+    fetch(`api/profiles?slot=${k}`, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).then(d => { profiles = d; renderProfiles(); b.textContent = 'Saved'; });
+  } else {
+    const p = profiles[k]; if (!p || !p.s) return;
+    localStorage.setItem(KEY, JSON.stringify(p.s));
     location.reload();
-  });
+  }
 });
-
-// ---------- Settings (persisted) ----------
-const defaults = {
-  exchanges: { bybit: true, binance: true, okx: false },
-  strikeColor: isDark ? '#ffffff' : '#0b0b0b',
-  strikeWidth: 1,
-  boundaryColor: isDark ? '#888888' : '#999999',
-  boundaryWidth: 1,
-  stopEnabled: true,
-  stopColor: '#d03b3b',
-  stopWidth: 2,
-  sidebarCollapsed: false,
-  timeframe: '5m',
-};
-let settings = { ...defaults };
-try {
-  const saved = JSON.parse(localStorage.getItem('pricechart_settings') || '{}');
-  settings = { ...defaults, ...saved, exchanges: { ...defaults.exchanges, ...(saved.exchanges || {}) } };
-  // Line colors follow the theme until the user picks a color by hand (white strike line was invisible on the light theme).
-  const custom = saved.customColors || {};
-  for (const k of ['strikeColor', 'boundaryColor']) if (!custom[k]) settings[k] = defaults[k];
-  settings.customColors = custom;
-} catch (e) {}
-function saveSettings() {
-  localStorage.setItem('pricechart_settings', JSON.stringify(settings));
+renderProfiles(); loadProfiles();
+// Connection status in the top bar: antenna bars + round trip in ms per node
+const NET_SHORT = { you: 'You', bybit: 'BY', binance: 'BN', okx: 'OKX', polymarket: 'PM' };
+const NET_NAMES = { you: 'You', bybit: 'Bybit', binance: 'Binance', okx: 'OKX', polymarket: 'Polymarket' };
+function antenna(ms, ok) {
+  const lvl = !ok ? 0 : ms <= 350 ? 3 : ms <= 900 ? 2 : 1;   // full API answer time, not a bare TCP ping
+  const col = !ok ? 'var(--down)' : lvl === 3 ? 'var(--up)' : lvl === 2 ? '#f0b429' : 'var(--down)';
+  return `<svg viewBox="0 0 14 12">${[0, 1, 2].map(i => `<rect x="${i * 5}" y="${8 - i * 4}" width="3.5" height="${4 + i * 4}" rx="1" fill="${i < lvl ? col : C.sigOff}"/>`).join('')}${ok ? '' : '<path d="M9 1l4 4M13 1L9 5" stroke="var(--down)" stroke-width="1.6"/>'}</svg>`;
 }
-
-// Timeframe toggle (12.08, Settings sidebar "5m/15m"): declared here, before
-// the Sidebar section below, because updateTFButtons() reads activeTF
-// synchronously during initial script evaluation (TDZ if declared later).
-let activeTF = (settings.timeframe === '15m') ? '15m' : '5m';
-let ROUND_SECONDS = activeTF === '15m' ? 900 : 300; // Polymarket BTC round length, epoch-aligned
-
-// ---------- Sidebar ----------
-const sidebarEl = document.getElementById('sidebar');
-const sidebarToggle = document.getElementById('sidebar-toggle');
-function applySidebar() {
-  sidebarEl.classList.toggle('collapsed', settings.sidebarCollapsed);
-  sidebarToggle.textContent = settings.sidebarCollapsed ? '⟩' : '⟨';
-  setTimeout(() => chart.resize(document.getElementById('chart').clientWidth, document.getElementById('chart').clientHeight), 200);
+let netBusy = false;
+$('live').addEventListener('click', e => { e.stopPropagation(); $('lw').classList.toggle('open'); });
+document.addEventListener('click', e => { if (!e.target.closest('#lw')) $('lw').classList.remove('open'); });
+function loadNet() {
+  const el = $('net');
+  if (!S.netOn) { el.innerHTML = ''; return; }
+  if (netBusy) return;
+  netBusy = true;
+  const t0 = performance.now();
+  fetch('api/ping').then(r => r.json()).then(d => {
+    const you = performance.now() - t0;
+    const nodes = [{ id: 'you', ms: you, ok: true }].concat(d.nodes || []);
+    const stale = Date.now() - (d.ts || 0) > 15000;
+    el.innerHTML = nodes.map(n => { const ok = n.ok && !(stale && n.id !== 'you'); return `<span class="nd ${ok ? '' : 'bad'}" title="${NET_NAMES[n.id] || n.id}">${antenna(n.ms, ok)}<span class="nm">${NET_NAMES[n.id] || n.id}</span><span class="ns">${NET_SHORT[n.id] || n.id}</span><span class="ms">${ok ? Math.round(n.ms) + '<span class="unit"> ms</span>' : '—'}</span></span>`; }).join('');
+  }).catch(() => {
+    el.innerHTML = `<span class="nd bad" title="This device cannot reach the dashboard server">${antenna(0, false)}<span class="nm">You</span><span class="ms">—</span></span>`;
+  }).finally(() => { netBusy = false; });
 }
-sidebarToggle.addEventListener('click', () => {
-  settings.sidebarCollapsed = !settings.sidebarCollapsed;
-  saveSettings();
-  applySidebar();
+$('net-on').checked = S.netOn !== false;
+$('net-on').onchange = e => { S.netOn = e.target.checked; save(); loadNet(); };
+loadNet(); setInterval(loadNet, 5000);
+$('opt-blocks').addEventListener('change', e => {
+  const id = e.target.closest('[data-block]').dataset.block;
+  S.blocks[id] = e.target.checked; save();
+  e.target.checked ? showBlock(id) : hideBlock(id);
+  onBlocksChanged();
 });
-
-const exchangeCheckboxes = { bybit: document.getElementById('ex-bybit'), binance: document.getElementById('ex-binance'), okx: document.getElementById('ex-okx') };
-for (const [name, el] of Object.entries(exchangeCheckboxes)) {
-  el.checked = settings.exchanges[name];
-  el.addEventListener('change', () => {
-    settings.exchanges[name] = el.checked;
-    saveSettings();
-    applyExchangeVisibility();
-  });
-}
-function applyExchangeVisibility() {
-  bybitSeries.applyOptions({ visible: settings.exchanges.bybit });
-  binanceSeries.applyOptions({ visible: settings.exchanges.binance });
-  okxSeries.applyOptions({ visible: settings.exchanges.okx });
-}
-
-// ---------- Timeframe toggle (12.08) ----------
-const tf5Btn = document.getElementById('tf-5m');
-const tf15Btn = document.getElementById('tf-15m');
-function updateTFButtons() {
-  tf5Btn.classList.toggle('active', activeTF === '5m');
-  tf15Btn.classList.toggle('active', activeTF === '15m');
-}
-function applyTimeframe(tf) {
-  if (tf === activeTF) return;
-  activeTF = tf;
-  settings.timeframe = tf;
-  saveSettings();
-  ROUND_SECONDS = tf === '15m' ? 900 : 300;
-  PAD_SECONDS = ROUND_SECONDS * FUTURE_ROUNDS_AHEAD + 30;
-  chart.timeScale().applyOptions({ rightOffset: PAD_SECONDS });
-  // Clear the round-tracking state and plotted twap/strike series — a
-  // straight timeframe swap mid-view would otherwise mix a 5m strike with
-  // 15m prices (or vice versa) on the same line. Whitespace-padding state
-  // resets too so padFutureTimeline rebuilds cleanly for the new grid.
-  currentRoundStart = null;
-  currentStrike = null;
-  roundBoundaries.clear();
-  seen.twap.clear();
-  twapSeries.setData([]);
-  strikeSeries.setData([]);
-  stopMarkerSeries.setData([]);
-  lastPaddedTime = 0;
-  updateTFButtons();
-  fetch('data/history.json').then(r => r.json()).then(points => {
-    points.sort((a, b) => a.ts - b.ts);
-    for (const p of points) ingest(p);
-    updateStats();
-    if (currentRoundStart !== null) chart.timeScale().setVisibleRange({ from: currentRoundStart - 10 * 60, to: currentRoundStart + FUTURE_ROUNDS_AHEAD * ROUND_SECONDS });
-    renderVLines();
-  });
-}
-tf5Btn.addEventListener('click', () => applyTimeframe('5m'));
-tf15Btn.addEventListener('click', () => applyTimeframe('15m'));
-updateTFButtons();
-
-function bindColor(id, key, onChange) {
-  const el = document.getElementById(id);
-  el.value = settings[key];
-  el.addEventListener('input', () => { settings[key] = el.value; (settings.customColors ||= {})[key] = true; saveSettings(); onChange(); });
-}
-function bindRange(id, key, onChange) {
-  const el = document.getElementById(id);
-  el.value = settings[key];
-  el.addEventListener('input', () => { settings[key] = Number(el.value); saveSettings(); onChange(); });
-}
-function bindCheckbox(id, key, onChange) {
-  const el = document.getElementById(id);
-  el.checked = settings[key];
-  el.addEventListener('change', () => { settings[key] = el.checked; saveSettings(); onChange(); });
-}
-
-// ---------- Chart ----------
-// activeTF/ROUND_SECONDS declared earlier (right after `settings`) — see comment
-// there. PAD_SECONDS below is also `let`, recomputed by applyTimeframe(). Both
-// round grids are epoch-aligned (5m at :00/:05/:10..., 15m at :00/:15/:30/:45),
-// so the SAME trackRound() boundary-detect logic works for either, just with a
-// different modulus.
-const FUTURE_ROUNDS_AHEAD = 4; // draw N boundaries ahead, all static
-
-const chart = LightweightCharts.createChart(document.getElementById('chart'), {
-  layout: { background: { color: col('--surface-1') }, textColor: col('--muted') },
-  grid: { vertLines: { color: col('--grid') }, horzLines: { color: col('--grid') } },
-  rightPriceScale: { borderColor: col('--baseline') },
-  timeScale: {
-    borderColor: col('--baseline'), timeVisible: true, secondsVisible: true,
-    // FIXED, never changed after this — an earlier version recomputed this
-    // every second from the round countdown, which reflowed the entire
-    // visible range every tick. A constant offset large enough for all
-    // FUTURE_ROUNDS_AHEAD markers keeps the timeline stable; only real new
-    // data extends it, same as any normal live chart.
-    rightOffset: ROUND_SECONDS * FUTURE_ROUNDS_AHEAD + 30,
-    // Small fixed pixel-per-tick spacing so the ~20min future window
-    // (rightOffset above) actually fits on screen by default, rather than
-    // requiring the user to manually zoom out with the mouse wheel every
-    // time. Still fully zoomable/pannable — this is just the starting point.
-    barSpacing: 3,
-  },
-  crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+$('opt-lines').addEventListener('change', e => {
+  const k = e.target.closest('[data-line]').dataset.line;
+  S.lines[k] = e.target.checked; save(); applyChartMode(); dirty = true; signalsDirty = true;
 });
-
-const bybitSeries = chart.addLineSeries({ color: col('--series-bybit'), lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
-const binanceSeries = chart.addLineSeries({ color: col('--series-binance'), lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
-const okxSeries = chart.addLineSeries({ color: col('--series-okx'), lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
-const twapSeries = chart.addLineSeries({ color: col('--series-twap'), lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
-const strikeSeries = chart.addLineSeries({
-  color: settings.strikeColor, lineWidth: settings.strikeWidth, lineStyle: LightweightCharts.LineStyle.Dashed,
-  priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+$('opt-cex').addEventListener('change', e => {
+  S.candleEx = e.target.closest('[data-cex]').dataset.cex; save(); applyChartMode(); signalsDirty = true; computeZones(); renderZones();
 });
-// Invisible series with a whitespace point at EVERY integer second out to
-// the future horizon. lightweight-charts positions bars by ORDINAL INDEX,
-// not real elapsed time — a series with only a few SPARSE future
-// whitespace points (one per round boundary) got them treated as
-// consecutive bars and rendered bunched together one barSpacing apart,
-// instead of proportionally 300 real seconds apart. Filling in a
-// whitespace point every second (padFutureTimeline below) makes 300 real
-// seconds correspond to 300 real bars, so boundary markers land at their
-// true proportional position.
-const stopMarkerSeries = chart.addLineSeries({
-  lineVisible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+$('c-on').onchange = e => { S.candles = e.target.checked; save(); applyChartMode(); computeZones(); renderZones(); };
+$('candle-btn').onclick = () => { S.candles = !S.candles; save(); applyChartMode(); computeZones(); renderZones(); };
+const setZone = (st, v) => { S.zoneSet[st] = v; save(); renderOptions(); computeZones(); renderZones(); };
+for (const b of document.querySelectorAll('[data-zs]')) b.onclick = () => setZone(b.dataset.zs, ((S.zoneSet[b.dataset.zs] || 0) + 1) % 3);   // 1 zones + labels, 2 zones only, 0 off
+$('f-on').onchange = e => { S.fill = e.target.checked; save(); applyFill(); };
+const applyGrid = () => chart.applyOptions({ grid: { vertLines: { visible: !!S.grid, color: C.grid }, horzLines: { visible: !!S.grid, color: C.grid } } });
+$('g-on').onchange = e => { S.grid = e.target.checked; save(); applyGrid(); };
+$('opt-zex').addEventListener('change', e => { S.zoneEx = e.target.closest('[data-zex]').dataset.zex; save(); computeZones(); renderZones(); });
+for (const el of document.querySelectorAll('[data-zo]')) el.onchange = e => setZone(el.dataset.zo, e.target.checked ? 1 : 0);
+$('c-step').onchange = e => { S.candleStep = +e.target.value; save(); applyChartMode(); computeZones(); renderZones(); };
+$('show-all').onclick = () => { for (const b of BLOCKS) { S.blocks[b.id] = true; showBlock(b.id); } save(); renderOptions(); onBlocksChanged(); };
+$('reset-layout').onclick = () => { S.layout = structuredClone(DEFAULT_LAYOUT); save(); location.reload(); };
+for (const b of document.querySelectorAll('#tf button')) {
+  b.classList.toggle('on', b.dataset.tf === TF);
+  b.onclick = () => { if (b.dataset.tf !== TF) { S.tf = b.dataset.tf; save(); location.reload(); } };
+}
+$('mk-tf').textContent = TF.toUpperCase();
+
+// ================= Chart =================
+const tzOffset = (() => {   // the axis shows ET (America/New_York), like Polymarket
+  const d = new Date(), p = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(d).forEach(x => p[x.type] = x.value);
+  return Math.round((Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(d.getTime() / 1000) * 1000) / 1000);
+})();
+const chart = LightweightCharts.createChart($('chart'), {
+  autoSize: true,
+  layout: { background: { type: 'solid', color: 'transparent' }, textColor: C.text3, fontFamily: 'Inter, system-ui, sans-serif', fontSize: 12, attributionLogo: false },   // the TradingView logo sits in the block header instead
+  grid: { vertLines: { color: C.grid }, horzLines: { color: C.grid } },
+  rightPriceScale: { borderColor: C.border },
+  timeScale: { borderColor: C.border, timeVisible: true, secondsVisible: false, rightOffset: 4, minBarSpacing: 0.05 },
+  crosshair: { mode: LightweightCharts.CrosshairMode.Normal, vertLine: { color: C.cross, labelBackgroundColor: C.crossBg }, horzLine: { color: C.cross, labelBackgroundColor: C.crossBg } },
+  localization: { timeFormatter: t => hms(t - tzOffset) },
 });
-let PAD_SECONDS = ROUND_SECONDS * FUTURE_ROUNDS_AHEAD + 30;
-let lastPaddedTime = 0;
-function padFutureTimeline() {
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (lastPaddedTime === 0) lastPaddedTime = nowSec;
-  const target = nowSec + PAD_SECONDS;
-  for (let t = lastPaddedTime + 1; t <= target; t++) {
-    stopMarkerSeries.update({ time: t });
-  }
-  lastPaddedTime = target;
+const mkLine = (color, w, extra = {}) => chart.addLineSeries(Object.assign({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerRadius: 3 }, extra));
+const candleSeries = chart.addCandlestickSeries({ upColor: C.up, downColor: C.down, borderUpColor: C.up, borderDownColor: C.down, wickUpColor: C.up, wickDownColor: C.down, priceLineVisible: false, lastValueVisible: true, visible: false });
+const exSeries = { bybit: mkLine(C.bybit, 1), binance: mkLine(C.binance, 1), okx: mkLine(C.okx, 1) };
+// Price to beat: one dashed segment per round, from the round start to the round end.
+// A separate series per round, so rounds are never joined by a vertical line.
+const strikeSegs = new Map();                          // round start -> { s: series, k: value, step }
+const STRIKE_ROUNDS = 30;
+// TWAP: area series, so the line can have a gradient fill under it (switch in settings)
+const twapSeries = chart.addAreaSeries({ lineColor: C.twap, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: 'TWAP 60s', crosshairMarkerRadius: 3, topColor: 'rgba(0,0,0,0)', bottomColor: 'rgba(0,0,0,0)' });
+function applyFill() {
+  twapSeries.applyOptions(S.fill ? { topColor: `rgba(${css('--twap-rgb')},0.28)`, bottomColor: `rgba(${css('--twap-rgb')},0)` } : { topColor: 'rgba(0,0,0,0)', bottomColor: 'rgba(0,0,0,0)' });
 }
+const padSeries = chart.addLineSeries({ visible: false });
 
-bindColor('c-strike', 'strikeColor', () => strikeSeries.applyOptions({ color: settings.strikeColor }));
-bindRange('w-strike', 'strikeWidth', () => strikeSeries.applyOptions({ lineWidth: settings.strikeWidth }));
-bindColor('c-boundary', 'boundaryColor', renderVLinesSafe);
-bindRange('w-boundary', 'boundaryWidth', renderVLinesSafe);
-bindCheckbox('toggle-stopline', 'stopEnabled', renderVLinesSafe);
-bindColor('c-stopline', 'stopColor', renderVLinesSafe);
-bindRange('w-stopline', 'stopWidth', renderVLinesSafe);
-function renderVLinesSafe() { renderVLines(); }
-
-applyExchangeVisibility();
-applySidebar();
-
-const vlinesEl = document.createElement('div');
-vlinesEl.id = 'vlines';
-document.getElementById('chart').appendChild(vlinesEl);
-
-function resize() {
-  chart.resize(document.getElementById('chart').clientWidth, document.getElementById('chart').clientHeight);
-  renderVLines();
-}
-window.addEventListener('resize', resize);
-
-const seen = { bybit: new Set(), binance: new Set(), okx: new Set(), twap: new Set() };
-let last = {
-  bybit: null, binance: null, okx: null, twap: null, up: null, down: null,
-  twap15: null, up15: null, down15: null,
-  flow_intensity: null, climax_volume: null, climax_delta: null, climax_delta_sign: null, agg_power: null,
-  liq_long: null, liq_short: null,
-  signal_direction: null, signal_active: null, signal_correct: null, signal_total: null,
-  exsig_bybit_direction: null, exsig_bybit_active: null, exsig_bybit_correct: null, exsig_bybit_total: null,
-  exsig_binance_direction: null, exsig_binance_active: null, exsig_binance_correct: null, exsig_binance_total: null,
-  exsig_okx_direction: null, exsig_okx_active: null, exsig_okx_correct: null, exsig_okx_total: null,
-};
-const statOnlySources = new Set([
-  'up', 'down', 'up15', 'down15', 'flow_intensity', 'climax_volume', 'climax_delta', 'climax_delta_sign', 'agg_power',
-  'liq_long', 'liq_short', 'signal_direction', 'signal_active', 'signal_correct', 'signal_total',
-  'exsig_bybit_direction', 'exsig_bybit_active', 'exsig_bybit_correct', 'exsig_bybit_total',
-  'exsig_binance_direction', 'exsig_binance_active', 'exsig_binance_correct', 'exsig_binance_total',
-  'exsig_okx_direction', 'exsig_okx_active', 'exsig_okx_correct', 'exsig_okx_total',
-]);
-
-let currentRoundStart = null;
-let currentStrike = null;
-const roundBoundaries = new Set();
-
-function renderVLines() {
-  vlinesEl.innerHTML = '';
-  const ts = chart.timeScale();
-  const draw = (t, colorHex, widthPx) => {
-    const x = ts.timeToCoordinate(t);
-    if (x === null) return;
-    const div = document.createElement('div');
-    div.className = 'vline';
-    div.style.left = x + 'px';
-    div.style.borderLeft = widthPx + 'px dashed ' + colorHex;
-    vlinesEl.appendChild(div);
-  };
-  for (const t of roundBoundaries) draw(t, settings.boundaryColor, settings.boundaryWidth);
-  if (settings.stopEnabled && currentRoundStart !== null) {
-    // Static, all drawn at once (+5/+10/+15/+20 min) — not one line that
-    // appears/moves per round.
-    for (let n = 1; n <= FUTURE_ROUNDS_AHEAD; n++) {
-      draw(currentRoundStart + n * ROUND_SECONDS, settings.stopColor, settings.stopWidth);
-    }
-  }
-}
-chart.timeScale().subscribeVisibleTimeRangeChange(renderVLines);
-setInterval(renderVLines, 1000); // fail-safe: keeps lines correctly placed through live autoscroll
-
-function fmt(v) {
-  return v == null ? '—' : '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-function fmtCents(v) {
-  return v == null ? '—' : (v * 100).toFixed(1) + '¢';
-}
-
-// curTwap/curUp/curDown: read from whichever timeframe's source is active
-// (12.08 toggle) — the 5m and 15m feeds run in parallel at all times
-// (both keep logging to their own CSVs regardless), only the DISPLAYED
-// side switches.
-function curTwap() { return activeTF === '15m' ? last.twap15 : last.twap; }
-function curUp() { return activeTF === '15m' ? last.up15 : last.up; }
-function curDown() { return activeTF === '15m' ? last.down15 : last.down; }
-
-function updateStats() {
-  document.getElementById('v-bybit').textContent = fmt(last.bybit);
-  document.getElementById('v-binance').textContent = fmt(last.binance);
-  document.getElementById('v-okx').textContent = fmt(last.okx);
-  document.getElementById('v-twap').textContent = fmt(curTwap());
-
-  const strikeEl = document.getElementById('v-strike');
-  strikeEl.textContent = fmt(currentStrike);
-  // Strike tile colors by where the CURRENT Polymarket price sits relative
-  // to it — green if price is above strike, red if below. Same sign as the
-  // Deviation tile, just applied directly to the strike value per user request.
-  if (curTwap() != null && currentStrike != null) {
-    strikeEl.style.color = curTwap() >= currentStrike ? col('--status-good') : col('--status-critical');
-  } else {
-    strikeEl.style.color = col('--text-primary');
-  }
-
-  document.getElementById('v-up').textContent = fmtCents(curUp());
-  document.getElementById('v-down').textContent = fmtCents(curDown());
-  if (curTwap() != null && currentStrike != null) {
-    const dev = curTwap() - currentStrike;
-    document.getElementById('v-deviation').textContent = (dev >= 0 ? '+' : '') + dev.toFixed(2);
-  }
-
-  updateGauges();
-  updateSignal();
-  updateExchangeSignal('bybit');
-  updateExchangeSignal('binance');
-  updateExchangeSignal('okx');
-}
-
-// Per-exchange signals (11.08, user's ask: "which of the 3 is better
-// quality, use as priority") — same accelerating/decelerating/flat
-// classifier as the main Signal tile, applied independently to each raw
-// exchange feed. Unproven (N=16 at introduction, raw ticks just started
-// logging) — this tile exists so real N grows honestly instead of picking a
-// "winner" exchange off a 6-round sample.
-// User's call (11.08): no separate tile block — color the EXISTING price
-// display for that exchange, add a small UP/DOWN badge next to it, and show
-// Successful/Win rate as visible text right in the same tile (not a tooltip).
-// FIXED 11.08: badge was using live_*_direction (recomputed EVERY TICK —
-// blinked constantly, unusable). User's spec: locked at round boundary,
-// held through the whole round it predicts, THEN either WAIT or a new call
-// — exactly what exsig_*_direction (the graded, pending-backed value) is.
-// One source for both the badge AND the win-rate now, no mismatch.
-function updateExchangeSignal(ex) {
-  const dir = last['exsig_' + ex + '_direction'];
-  const active = last['exsig_' + ex + '_active'];
-  const priceEl = document.getElementById('v-' + ex);
-  const sigEl = document.getElementById('v-' + ex + '-sig');
-  if (dir === 1) {
-    priceEl.style.color = col('--status-good');
-    sigEl.textContent = '▲ UP';
-    sigEl.style.color = col('--status-good');
-  } else if (dir === -1) {
-    priceEl.style.color = col('--status-critical');
-    sigEl.textContent = '▼ DOWN';
-    sigEl.style.color = col('--status-critical');
-  } else {
-    priceEl.style.color = col('--text-primary');
-    sigEl.textContent = active ? 'WAIT' : '';
-  }
-  const total = last['exsig_' + ex + '_total'];
-  const correct = last['exsig_' + ex + '_correct'];
-  document.getElementById('v-' + ex + '-correct').textContent = total ? (correct + '/' + total) : '—';
-  document.getElementById('v-' + ex + '-winrate').textContent = total ? (100*correct/total).toFixed(0) + '%' : '—';
-}
-
-// ---------- Flow gauges: segmented bars styled after deploy/docs/b-mtf.txt's
-// dashboard (f_build_balance_bar / get_pressure_gauge) ----------
-function buildSegs(container, count) {
-  container.innerHTML = '';
-  const segs = [];
-  for (let i = 0; i < count; i++) {
-    const d = document.createElement('div');
-    d.className = 'gauge-seg';
-    container.appendChild(d);
-    segs.push(d);
-  }
-  return segs;
-}
-const FLOW_SEGS = 5; // per side -> 10 total, halved from 20 per user request
-const CLIMAX_SEGS = 10; // halved from 20 per user request
-const gFlowLeft = buildSegs(document.getElementById('g-flow-left'), FLOW_SEGS);
-const gFlowRight = buildSegs(document.getElementById('g-flow-right'), FLOW_SEGS);
-const gClimaxVol = buildSegs(document.getElementById('g-climax-vol'), CLIMAX_SEGS);
-const gClimaxDelta = buildSegs(document.getElementById('g-climax-delta'), CLIMAX_SEGS);
-
-function paintSeg(seg, filled, color) {
-  seg.style.background = filled ? color : 'transparent';
-  seg.style.borderColor = filled ? color : col('--border');
-}
-function setUnidirFill(segs, pct, color) {
-  const filled = Math.max(0, Math.min(segs.length, Math.round((pct || 0) / 100 * segs.length)));
-  segs.forEach((s, i) => paintSeg(s, i < filled, color));
-}
-function setBidirFill(leftSegs, rightSegs, signedPct, color) {
-  const filled = Math.max(0, Math.min(FLOW_SEGS, Math.round(Math.abs(signedPct || 0) / 100 * FLOW_SEGS)));
-  const fillRight = signedPct >= 0;
-  rightSegs.forEach((s, i) => paintSeg(s, fillRight && i < filled, color));
-  // Left half sits before the divider — filling nearest-to-center means
-  // filling its LAST `filled` segments (highest index = closest to divider).
-  leftSegs.forEach((s, i) => paintSeg(s, !fillRight && i >= leftSegs.length - filled, color));
-}
-
-// confirmedDir: hysteresis-stabilized direction, -1/0/+1. Driving the
-// arrow/color off the RAW flow_intensity sign made it flip on noise near
-// zero — a confident HIGH-magnitude reading needs a confident, stable
-// direction to go with it. Only flips once flow_intensity actually crosses
-// ±DIR_DEADBAND — a weak/near-zero reading keeps the previous direction.
-let confirmedDir = 0;
-const DIR_DEADBAND = 15;
-function updateConfirmedDir(flow) {
-  if (flow == null) return;
-  if (flow > DIR_DEADBAND) confirmedDir = 1;
-  else if (flow < -DIR_DEADBAND) confirmedDir = -1;
-}
-
-function updateGauges() {
-  // confirmedDir (hysteresis) is ONLY for Agg Power below — Agg Power is a
-  // pure 0-100 magnitude with no sign of its own, so its arrow/status has
-  // to borrow a direction and needs the deadband to stop flip-flopping.
-  // Flow Intensity IS its own signed number — coloring it by confirmedDir
-  // instead of its own sign could show e.g. "+4.3%" in red while
-  // confirmedDir sat stuck negative from an earlier reading (same root
-  // cause as the Climax Delta bug above). Use its own sign directly.
-  updateConfirmedDir(last.flow_intensity);
-  const flowColor = (last.flow_intensity || 0) >= 0 ? col('--status-good') : col('--status-critical');
-  const dirColor = confirmedDir >= 0 ? col('--status-good') : col('--status-critical');
-  const arrow = confirmedDir >= 0 ? ' ▲' : ' ▼';
-
-  const flowEl = document.getElementById('v-flow');
-  if (last.flow_intensity != null) {
-    flowEl.textContent = (last.flow_intensity >= 0 ? '+' : '') + last.flow_intensity.toFixed(1) + '%';
-    flowEl.style.color = flowColor;
-  }
-  setBidirFill(gFlowLeft, gFlowRight, last.flow_intensity, flowColor);
-
-  // Climax Volume has NO direction (it's "is total volume unusually high
-  // right now", buy+sell combined) — coloring it green/red implied a bull/
-  // bear read that isn't there. Neutral color instead.
-  document.getElementById('v-climax-vol').textContent = last.climax_volume == null ? '—' : last.climax_volume.toFixed(0) + '%';
-  setUnidirFill(gClimaxVol, last.climax_volume, col('--muted'));
-
-  // Climax Delta DOES have a direction, but it's the 60s window's OWN sign
-  // (climax_delta_sign from the backend) — NOT confirmedDir/dirColor, which
-  // is a heavily-smoothed, hysteresis-gated blend of ALL FOUR windows and
-  // can sit stuck on a stale direction while price is actively moving (bug
-  // report 08.10: TWAP fell $33 straight while Flow Intensity oscillated
-  // inside its own ±15 deadband the whole time, so confirmedDir never
-  // flipped — Climax Delta showed green during a real, already-confirmed
-  // sell-side climax).
-  const deltaColor = (last.climax_delta_sign || 0) >= 0 ? col('--status-good') : col('--status-critical');
-  document.getElementById('v-climax-delta').textContent = last.climax_delta == null ? '—' : last.climax_delta.toFixed(0) + '%';
-  setUnidirFill(gClimaxDelta, last.climax_delta, deltaColor);
-
-  const aggEl = document.getElementById('v-agg-power');
-  const statusEl = document.getElementById('v-agg-status');
-  if (last.agg_power != null) {
-    aggEl.textContent = last.agg_power.toFixed(0) + '%' + arrow;
-    aggEl.style.color = dirColor;
-    let status = 'Idle', statusColor = col('--text-secondary');
-    if (last.agg_power > 80) { status = 'IGNITION'; statusColor = dirColor; }
-    else if (last.agg_power > 60) { status = 'ACTIVE' + arrow; statusColor = dirColor; }
-    statusEl.textContent = status;
-    statusEl.style.color = statusColor;
-  }
-}
-
-// Signal: continuation heuristic (previous round's own lean predicts the
-// next round's outcome), computed backend-side, live only in the last 20s
-// before the next round's official start — see logging.go's checkSignal().
-// direction: -1/0/+1, where 0 also means "no signal right now" (either
-// outside the 20s window, or the current round's deviation is too small to
-// call a direction — WAIT, not a forced coin flip).
-function updateSignal() {
-  const tile = document.getElementById('tile-signal');
-  const el = document.getElementById('v-signal');
-  const dir = last.signal_direction;
-  tile.classList.remove('stat-tile-up', 'stat-tile-down');
-  if (dir === 1) {
-    tile.classList.add('stat-tile-up');
-    el.textContent = 'UP';
-  } else if (dir === -1) {
-    tile.classList.add('stat-tile-down');
-    el.textContent = 'DOWN';
-  } else {
-    // dir==0 is ambiguous by itself (no window vs "in window, no lean yet") —
-    // signal_active from the backend disambiguates: WAIT only while the
-    // 20s pre-start window is genuinely open.
-    el.textContent = last.signal_active ? 'WAIT' : '—';
-  }
-
-  const correctEl = document.getElementById('v-signal-correct');
-  const winrateEl = document.getElementById('v-signal-winrate');
-  if (last.signal_total) {
-    correctEl.textContent = last.signal_correct + '/' + last.signal_total;
-    winrateEl.textContent = (100 * last.signal_correct / last.signal_total).toFixed(0) + '%';
-  } else {
-    correctEl.textContent = '—';
-    winrateEl.textContent = '—';
-  }
-}
-
-// Round-boundary + strike tracking rides on Polymarket TWAP ticks only —
-// strike is a TWAP concept (matches strategies/ltms5btc/strategy.go's
-// primary source).
-function trackRound(p) {
-  const tSec = Math.floor(p.ts / 1000);
-  const roundStart = Math.floor(tSec / ROUND_SECONDS) * ROUND_SECONDS;
-  if (roundStart !== currentRoundStart) {
-    if (currentRoundStart !== null) {
-      strikeSeries.update({ time: roundStart }); // whitespace point: breaks the line before the new round's flat segment
-    }
-    currentRoundStart = roundStart;
-    currentStrike = p.value; // first Polymarket tick of the round = strike
-    if (!roundBoundaries.has(roundStart)) {
-      roundBoundaries.add(roundStart);
-      renderVLines();
-    }
-    // Explicit visible range, set ONCE per round rotation (not
-    // continuously). fitContent() doesn't include whitespace-only points
-    // (the future markers) in its bounding box, so the future boundaries
-    // silently fell outside the auto-fit view — setting the range
-    // explicitly guarantees all FUTURE_ROUNDS_AHEAD markers are in frame.
-    chart.timeScale().setVisibleRange({
-      from: roundStart - 10 * 60,
-      to: roundStart + FUTURE_ROUNDS_AHEAD * ROUND_SECONDS,
-    });
-    renderVLines();
-  }
-  strikeSeries.update({ time: tSec, value: currentStrike });
-}
+// ================= Data =================
+const last = {}, lastAt = {};   // lastAt: unix ms of the latest point per source
+const raw = { twap: [], bybit: [], binance: [], okx: [] };   // [t, v]: rebuilds for candles mode
+let STEP = 1;                                         // chart time step, s (candles mode: the candle step)
+const bkt = t => Math.floor(t / STEP) * STEP;
+const RAW_MAX = 40000;
+const seen = { bybit: 0, binance: 0, okx: 0, twap: 0 };
+let curRound = null, lastTwapT = 0;
+const official = new Map();                           // round start -> { ptb, final, outcome, closed } from Polymarket
+const firstTwap = new Map();                          // round start -> first TWAP tick (fallback strike)
+let liveView = true, selRound = null;
+const roundOf = t => Math.floor(t / RS) * RS;
+const strikeOf = s => (official.get(s) && official.get(s).ptb) || firstTwap.get(s) || null;
+const firstTwapAt = new Map();                        // round start -> ts (s) of its first TWAP tick
 
 function ingest(p) {
-  if (statOnlySources.has(p.source)) {
-    last[p.source] = p.value;
+  const t = Math.floor(p.ts / 1000), s = p.source;
+  last[s] = p.value; lastAt[s] = p.ts;
+  const rk = s === TWAP_SRC ? 'twap' : (s === 'twap' ? null : s);   // the 30 s TWAP is not used here
+  if (raw[rk]) { raw[rk].push([t, p.value]); if (raw[rk].length > RAW_MAX + 2000) raw[rk].splice(0, raw[rk].length - RAW_MAX); }
+  if (s === TWAP_SRC) {
+    if (t <= seen.twap) return;
+    seen.twap = t; lastTwapT = t;
+    const rs = roundOf(t);
+    if (!firstTwap.has(rs)) {
+      firstTwap.set(rs, p.value); firstTwapAt.set(rs, t);
+      if (curRound === null || rs > curRound) { curRound = rs; onNewRound(); }
+    }
+    if (!booted) return;   // boot: applyChartMode draws everything once
+    twapSeries.update({ time: bkt(t) + tzOffset, value: p.value });
+    if (!strikeSegs.has(rs) && strikeOf(rs) != null) drawStrikes();
     return;
   }
-  const t = Math.floor(p.ts / 1000);
-  // twap/twap15: both always update `last` (so stat tiles can show either
-  // regardless of which one drives the chart), but only the ACTIVE
-  // timeframe's series feeds the chart/round-tracking — mixing both onto
-  // one chart at once would be meaningless (different strikes/round grids).
-  if (p.source === 'twap' || p.source === 'twap15') {
-    last[p.source] = p.value;
-    const activeTwapSource = activeTF === '15m' ? 'twap15' : 'twap';
-    if (p.source !== activeTwapSource) return;
-    if (seen.twap.has(t)) return;
-    seen.twap.add(t);
-    twapSeries.update({ time: t, value: p.value });
-    trackRound(p);
+  if (s === 'bybit' || s === 'binance' || s === 'okx') {
+    if (t <= seen[s]) return;
+    seen[s] = t;
+    if (!booted) return;
+    if (!S.candles) exSeries[s].update({ time: t + tzOffset, value: p.value });
+    else if (S.candleEx === s) candleUpdate(t, p.value);
     return;
   }
-  if (seen[p.source].has(t)) return; // lightweight-charts requires strictly increasing time per point
-  seen[p.source].add(t);
-  const series = p.source === 'bybit' ? bybitSeries : p.source === 'binance' ? binanceSeries : okxSeries;
-  series.update({ time: t, value: p.value });
-  last[p.source] = p.value;
+  if (s === 'signal_direction') return onSignal('poly', p.value | 0, t, last[TWAP_SRC]);
+  const m = /^exsig_(bybit|binance|okx)_direction$/.exec(s);
+  if (m) onSignal(m[1], p.value | 0, t, last[m[1]]);
 }
 
-fetch('data/history.json').then(r => r.json()).then(points => {
+// ================= Signals strip: one chip per signal (source, direction, price, time) =================
+const signals = [];                                    // { src, dir, price, t, win }
+const prevDir = {};
+function onSignal(src, d, t, price) {
+  const prev = prevDir[src];
+  prevDir[src] = d;
+  if (d === 0 || d === prev) return;
+  // the Polymarket signal can blink inside its 20 s window: keep the latest call of the window
+  const win = Math.floor((t + 30) / RS);
+  const i = signals.findIndex(x => x.src === src && x.win === win);
+  const sig = { src, dir: d, price, t, win };
+  if (i >= 0) signals[i] = sig; else signals.push(sig);
+  if (signals.length > 300) signals.shift();
+  signalsDirty = true;
+}
+
+// Polymarket token price (UP or DOWN, as Polymarket shows it) of the round the signal is for,
+// at the moment of the signal. Source: the server's book record, one snapshot per second.
+const snaps = [];                                      // { ts, start, u, d, nu, nd }
+let snapsSince = 0;
+function loadSnaps() {
+  fetch(`api/bookhist?tf=${TF}&since=${snapsSince}`).then(r => r.json()).then(arr => {
+    if (!arr.length) return;
+    for (const x of arr) snaps.push(x);
+    snapsSince = arr[arr.length - 1].ts;
+    if (snaps.length > 9000) snaps.splice(0, snaps.length - 9000);
+    signalsDirty = true;
+  }).catch(() => {});
+}
+function tokenPrice(sig) {
+  const target = sig.win * RS, ms = sig.t * 1000 + 999;
+  let lo = 0, hi = snaps.length - 1, i = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (snaps[m].ts <= ms) { i = m; lo = m + 1; } else hi = m - 1; }
+  if (i < 0 || ms - snaps[i].ts > 5000) return null;
+  const x = snaps[i];
+  if (x.start === target) return sig.dir > 0 ? x.u : x.d;
+  if (x.start + RS === target) return sig.dir > 0 ? x.nu : x.nd;
+  return null;
+}
+// Shown sources follow the chart settings: TWAP 60s always, an exchange only when it is on.
+const sigShown = src => !!S.sigSrc[src];
+let signalsDirty = false;
+const sigEl = $('signals');
+const SIG_SRC = ['poly', 'bybit', 'binance', 'okx'];
+function renderSigFilt() {
+  $('sig-filt').innerHTML = SIG_SRC.map(k => `<button data-ss="${k}" class="${S.sigSrc[k] ? 'on' : ''}" title="Show or hide ${EXN[k]} signals"><i style="background:${k === 'poly' ? C.twap : C[k]}"></i>${EXN[k]}</button>`).join('');
+  $('opt-sig').innerHTML = SIG_SRC.map(k => `<label class="opt" data-so="${k}"><span class="l"><span class="ex-dot" style="background:${k === 'poly' ? C.twap : C[k]}"></span>${EXN[k]} signals</span><span class="sw"><input type="checkbox" ${S.sigSrc[k] ? 'checked' : ''}><span></span></span></label>`).join('');
+}
+$('sig-filt').addEventListener('click', e => {
+  const b = e.target.closest('[data-ss]'); if (!b) return;
+  S.sigSrc[b.dataset.ss] = !S.sigSrc[b.dataset.ss]; save(); renderSignals();
+});
+$('opt-sig').addEventListener('change', e => {
+  const l = e.target.closest('[data-so]'); if (!l) return;
+  S.sigSrc[l.dataset.so] = e.target.checked; save(); renderSignals();
+});
+function renderSignals() {
+  signalsDirty = false;
+  renderSigFilt();
+  if (!S.blocks.signals) return;
+  const list = signals.filter(x => sigShown(x.src)).sort((a, b) => b.t - a.t);   // newest first
+  if (!list.length) { sigEl.innerHTML = '<span class="empty">No signals for the chosen sources yet</span>'; return; }
+  sigEl.innerHTML = list.map(x => {
+    const c = x.src === 'poly' ? C.twap : C[x.src];
+    const tp = tokenPrice(x);
+    const o = official.get(x.win * RS), oc = o && o.final != null ? o.outcome : 0;
+    const res = oc ? (oc === x.dir ? '<span class="rs win" title="Official result: the call was right">✓</span>' : '<span class="rs loss" title="Official result: the call was wrong">✗</span>') : '<span class="rs wait" title="The round is not finished yet">…</span>';
+    return `<div class="schip ${x.dir > 0 ? 'up' : 'down'}" title="${EXN[x.src]} signal for the round ${hm(x.win * RS)}–${hm(x.win * RS + RS)} · ${x.dir > 0 ? 'UP' : 'DOWN'} token ${tp == null ? 'n/a' : (tp * 100).toFixed(1) + '¢'} · BTC ${fmtUsd(x.price)}"><i style="background:${c}"></i><span class="src">${EXN[x.src]}</span><span class="d">${x.dir > 0 ? '▲ UP' : '▼ DOWN'}</span><span class="p num">${tp == null ? '—' : (tp * 100).toFixed(1) + '¢'}</span><span class="tm num">${hms(x.t)}</span>${res}</div>`;
+  }).join('');
+}
+
+// ================= Candles mode: one exchange, replaces the exchange lines =================
+let candleBucket = null, candleBar = null;
+function candleUpdate(t, v) {
+  const b = bkt(t);
+  if (b !== candleBucket) { candleBucket = b; candleBar = { time: b + tzOffset, open: v, high: v, low: v, close: v }; }
+  else { candleBar.high = Math.max(candleBar.high, v); candleBar.low = Math.min(candleBar.low, v); candleBar.close = v; }
+  candleSeries.update(Object.assign({}, candleBar));
+}
+// Lines keep the last value of each step; whitespace pads time to the round end.
+function bucketLast(arr) {
+  const out = [];
+  for (const [t, v] of arr) {
+    const b = bkt(t) + tzOffset;
+    if (out.length && out[out.length - 1].time === b) out[out.length - 1].value = v; else out.push({ time: b, value: v });
+  }
+  return out;
+}
+function applyChartMode() {
+  renderOptions();
+  STEP = S.candles ? S.candleStep : 1;
+  twapSeries.setData(bucketLast(raw.twap));
+  for (const k of ['bybit', 'binance', 'okx']) {
+    exSeries[k].setData(S.candles ? [] : bucketLast(raw[k]));
+    exSeries[k].applyOptions({ visible: !S.candles && !!S.lines[k] });
+  }
+  candleSeries.applyOptions({ visible: S.candles, title: EXN[S.candleEx] });
+  candleBucket = null; candleBar = null;
+  const bars = [];
+  if (S.candles) for (const [t, v] of raw[S.candleEx]) {
+    const b = bkt(t) + tzOffset;
+    const bar = bars[bars.length - 1];
+    if (!bar || bar.time !== b) bars.push({ time: b, open: v, high: v, low: v, close: v });
+    else { bar.high = Math.max(bar.high, v); bar.low = Math.min(bar.low, v); bar.close = v; }
+  }
+  candleSeries.setData(bars);
+  if (bars.length) { const lb = bars[bars.length - 1]; candleBucket = lb.time - tzOffset; candleBar = Object.assign({}, lb); }
+  drawStrikes(true);
+  padSeries.setData([]); padTo.last = 0;
+  if (curRound !== null) padTo(curRound + RS);
+  if (liveView) frameLive(); else if (selRound !== null) frameRound(selRound);
+  dirty = true;
+}
+
+// ================= Support / resistance zones (leading exchange, automatic) =================
+const ZONE_BARS = 150, PIVOT_K = 3, ZONE_STEPS = [60, 15, 5];   // each step gives its own zones; the higher step is stronger
+let zones = [];
+function computeZones() {
+  zones = [];
+  for (const st of ZONE_STEPS) if (S.zoneSet[st]) zonesFor(st);
+}
+function zonesFor(ZONE_BAR) {
+  const src = raw[S.zoneEx] || raw.bybit;
+  if (!src.length) return;
+  const from = src[src.length - 1][0] - ZONE_BARS * ZONE_BAR;
+  const bars = [];
+  for (const [t, v] of src) {
+    if (t < from) continue;
+    const b = Math.floor(t / ZONE_BAR) * ZONE_BAR;
+    const x = bars[bars.length - 1];
+    if (!x || x.t !== b) bars.push({ t: b, h: v, l: v, c: v }); else { x.h = Math.max(x.h, v); x.l = Math.min(x.l, v); x.c = v; }
+  }
+  if (bars.length < PIVOT_K * 2 + 3) return;
+  const price = bars[bars.length - 1].c;
+  const avgRange = bars.reduce((a, x) => a + (x.h - x.l), 0) / bars.length;
+  const tol = Math.max(price * 0.00012, avgRange * 0.6);   // levels closer than this form one zone
+  const piv = [];
+  for (let i = PIVOT_K; i < bars.length - PIVOT_K; i++) {
+    let hi = true, lo = true;
+    for (let j = i - PIVOT_K; j <= i + PIVOT_K; j++) {
+      if (j === i) continue;
+      if (bars[j].h > bars[i].h) hi = false;
+      if (bars[j].l < bars[i].l) lo = false;
+    }
+    if (hi) piv.push({ p: bars[i].h, t: bars[i].t });
+    if (lo) piv.push({ p: bars[i].l, t: bars[i].t });
+  }
+  piv.sort((a, b) => a.p - b.p);
+  const cl = [];
+  for (const x of piv) {
+    const c = cl[cl.length - 1];
+    if (c && x.p - c.hi <= tol && x.p - c.lo <= tol * 1.5) { c.hi = x.p; c.n++; c.last = Math.max(c.last, x.t); }   // zone width is capped
+    else cl.push({ lo: x.p, hi: x.p, n: 1, last: x.t });
+  }
+  const pad = tol * 0.25;
+  const above = cl.filter(c => c.lo > price).sort((a, b) => a.lo - b.lo);
+  const below = cl.filter(c => c.hi < price).sort((a, b) => b.hi - a.hi);
+  const pick = arr => { const strong = arr.filter(c => c.n >= 2); return (strong.length >= 2 ? strong : arr).slice(0, 2); };
+  for (const c of pick(above)) zones.push({ kind: 'res', lo: c.lo - pad, hi: c.hi + pad, n: c.n, st: ZONE_BAR, lbl: S.zoneSet[ZONE_BAR] === 1 });
+  for (const c of pick(below)) zones.push({ kind: 'sup', lo: c.lo - pad, hi: c.hi + pad, n: c.n, st: ZONE_BAR, lbl: S.zoneSet[ZONE_BAR] === 1 });
+}
+const zonesEl = $('zones');
+function renderZones() {
+  if (!S.blocks.chart || !zones.length) { zonesEl.innerHTML = ''; return; }
+  const w = $('chart').clientWidth - chart.priceScale('right').width();
+  let html = '';
+  for (const z of zones) {
+    const y1 = twapSeries.priceToCoordinate(z.hi), y2 = twapSeries.priceToCoordinate(z.lo);
+    if (y1 == null || y2 == null) continue;
+    const top = Math.min(y1, y2), h = Math.max(3, Math.abs(y2 - y1));
+    html += `<div class="zone ${z.kind} z${z.st}" style="top:${top}px;height:${h}px;width:${w}px">${!z.lbl ? '' : `<span>${z.kind === 'res' ? 'R' : 'S'}${z.st} ${z.lo.toFixed(0)}–${z.hi.toFixed(0)} · ×${z.n}</span>`}</div>`;
+  }
+  zonesEl.innerHTML = html;
+}
+setInterval(() => { computeZones(); }, 5000);
+
+// ================= Round view, boundaries, round strip =================
+function padTo(endSec) {
+  const from = bkt(Math.max(padTo.last || 0, lastTwapT)) + STEP;
+  for (let t = from; t <= endSec + 20; t += STEP) padSeries.update({ time: t + tzOffset });
+  padTo.last = Math.max(padTo.last || 0, endSec + 20);
+}
+function drawStrikes(force) {
+  if (curRound === null) return;
+  const from = curRound - (STRIKE_ROUNDS - 1) * RS;
+  for (const [rs, g] of strikeSegs) if (rs < from) { chart.removeSeries(g.s); strikeSegs.delete(rs); }
+  for (let rs = from; rs <= curRound; rs += RS) {
+    const k = strikeOf(rs); if (k == null) continue;
+    let g = strikeSegs.get(rs);
+    if (!g) { g = { s: mkLine(C.strike, 1, { lineStyle: LightweightCharts.LineStyle.Dashed, crosshairMarkerVisible: false }), k: null, step: 0, cur: null }; strikeSegs.set(rs, g); }
+    if (force || g.k !== k || g.step !== STEP) {
+      g.s.setData([{ time: rs + tzOffset, value: k }, { time: rs + RS - STEP + tzOffset, value: k }]);
+      g.k = k; g.step = STEP;
+    }
+    const cur = rs === curRound;
+    if (g.cur !== cur) { g.s.applyOptions({ lastValueVisible: cur, title: cur ? 'Price to beat' : '' }); g.cur = cur; }
+  }
+}
+function setStrikeLine() { drawStrikes(); }
+function onNewRound() {
+  if (booted) { setStrikeLine(); padTo(curRound + RS); if (liveView) frameLive(); loadRounds(); renderRounds(); }
+}
+function frameLive() {
+  if (curRound === null) return;
+  const back = isMobile() ? 4 * 60 : 10 * 60;
+  chart.timeScale().setVisibleRange({ from: curRound - back + tzOffset, to: curRound + RS + 20 + tzOffset });
+}
+function frameRound(start) { chart.timeScale().setVisibleRange({ from: start - 30 + tzOffset, to: start + RS + 30 + tzOffset }); }
+const vlinesEl = $('vlines');
+function renderVLines() {
+  if (!S.blocks.chart || curRound === null) return;
+  const ts = chart.timeScale();
+  let html = '';
+  for (let t = curRound - 24 * RS; t <= curRound + RS; t += RS) {
+    const x = ts.timeToCoordinate(t + tzOffset);
+    if (x === null) continue;
+    const isEnd = t === curRound + RS;
+    html += `<div class="vline" style="left:${x}px;border-left:1px dashed ${isEnd ? 'rgba(234,57,67,.8)' : C.vline}"></div>`;
+  }
+  vlinesEl.innerHTML = html;
+}
+chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(() => { renderVLines(); renderZones(); renderRounds(); }));
+
+// Official round data (price to beat, final price, result) from Polymarket via the dashboard server
+function loadRounds() {
+  fetch(`api/rounds?tf=${TF}&n=14`).then(r => r.json()).then(d => {
+    let changed = false;
+    for (const r of d.rounds) {
+      const old = official.get(r.start);
+      if (!old || old.ptb !== r.ptb || old.final !== r.final || old.outcome !== r.outcome) changed = true;
+      official.set(r.start, r);
+    }
+    if (changed) { drawStrikes(); renderRounds(); dirty = true; signalsDirty = true; }
+  }).catch(() => {});
+}
+
+const roundsEl = $('rounds'), popEl = $('pop');
+const CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>';
+const ocIcon = o => o > 0 ? '▲' : o < 0 ? '▼' : '…';
+function pastRounds() { return [...official.keys()].filter(s => s < curRound).sort((a, b) => a - b); }
+function xOf(t) {                       // chart x for a time; extrapolate past the data edges
+  const ts = chart.timeScale();
+  const x = ts.timeToCoordinate(t + tzOffset);
+  if (x !== null) return x;
+  const a = ts.timeToCoordinate(curRound + tzOffset), b = ts.timeToCoordinate(curRound - RS + tzOffset);
+  if (a === null || b === null) return null;
+  return a + (t - curRound) * (a - b) / RS;
+}
+function renderRounds() {
+  if (!S.blocks.chart || curRound === null) return;
+  const paneW = chart.timeScale().width();
+  const sel = selRound === null ? curRound : selRound;
+  let html = '';
+  for (let st = curRound - 30 * RS; st <= curRound + 3 * RS; st += RS) {
+    const x0 = xOf(st), x1 = xOf(st + RS);
+    if (x0 === null || x1 === null || x1 < 0 || x0 > paneW) continue;
+    const w = x1 - x0 - 6; if (w < 10) continue;
+    const t = hm(st).replace(/ [AP]M$/, '');
+    let cls = 'rp', inner;
+    if (st > curRound) { cls += ' fut'; inner = `<span class="tx">${t}</span>`; }
+    else if (st === curRound) inner = `<span class="dot"></span><span class="tx">${t}</span>`;
+    else {
+      const o = official.get(st), oc = o ? o.outcome : 0, c = oc > 0 ? 'up' : oc < 0 ? 'down' : 'wait';
+      inner = `<span class="tx">${t}</span><span class="oc ${c}">${ocIcon(oc)}</span>`;
+    }
+    if (st === sel) cls += ' sel';
+    if (w < 64) cls += ' tiny';
+    html += `<button class="${cls}" data-r="${st === curRound ? 'live' : st > curRound ? '' : st}" style="left:${(x0 + 3).toFixed(1)}px;width:${w.toFixed(1)}px">${inner}</button>`;
+  }
+  roundsEl.innerHTML = `<div class="rtrack" style="width:${paneW}px">${html}</div><div class="rpast"><button class="rp" data-act="past">Past ${CHEV}</button></div>`;
+}
+// drag the strip = pan the chart
+let drag = null;
+roundsEl.addEventListener('pointerdown', e => {
+  if (e.target.closest('[data-act]')) return;
+  const lr = chart.timeScale().getVisibleLogicalRange(); if (!lr) return;
+  drag = { x: e.clientX, lr, moved: false, id: e.pointerId };
+});
+window.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.moved && Math.abs(dx) < 5) return;
+  if (!drag.moved) { drag.moved = true; roundsEl.classList.add('drag'); liveView = false; }
+  const ts = chart.timeScale(), bars = drag.lr.to - drag.lr.from, sh = -dx * bars / ts.width();
+  ts.setVisibleLogicalRange({ from: drag.lr.from + sh, to: drag.lr.to + sh });
+});
+window.addEventListener('pointerup', () => { if (drag && drag.moved) { roundsEl.classList.remove('drag'); suppressClick = true; setTimeout(() => suppressClick = false, 0); } drag = null; });
+let suppressClick = false;
+function openPop(kind, anchor) {
+  if (popEl.classList.contains('open') && popEl.dataset.kind === kind) { popEl.classList.remove('open'); return; }
+  let html = '';
+  if (kind === 'past') {
+    for (const s of pastRounds().reverse()) {
+      const o = official.get(s);
+      const diff = o.final != null && o.ptb != null ? o.final - o.ptb : null;
+      const c = o.outcome > 0 ? 'up' : o.outcome < 0 ? 'down' : 'wait';
+      html += `<div class="it" data-r="${s}"><span>${hm(s)}</span><span class="oc ${c}">${ocIcon(o.outcome)}</span><span class="px">${fmtUsd(o.ptb)} → ${o.final != null ? fmtUsd(o.final) : '…'}</span><span class="df ${c}">${diff == null ? '' : (diff >= 0 ? '+' : '−') + '$' + Math.abs(diff).toFixed(2)}</span></div>`;
+    }
+  } else {
+    for (let n = 3; n <= 8; n++) html += `<div class="it" style="cursor:default;color:var(--text-2)"><span>${hm(curRound + n * RS)}</span><span></span><span class="px">starts in ${n * RS / 60 - Math.ceil((Date.now() / 1000 - curRound) / 60) + 1} min</span><span></span></div>`;
+  }
+  popEl.innerHTML = html || '<div class="it" style="cursor:default">—</div>';
+  popEl.dataset.kind = kind;
+  const box = roundsEl.parentElement.getBoundingClientRect(), a = anchor.getBoundingClientRect();
+  popEl.style.left = Math.max(8, Math.min(a.left - box.left, box.width - 320)) + 'px';
+  popEl.classList.add('open');
+}
+function selectRound(r) {
+  popEl.classList.remove('open');
+  if (r === 'live') { selRound = null; liveView = true; frameLive(); }
+  else { selRound = +r; liveView = false; frameRound(selRound); }
+  renderRounds();
+}
+roundsEl.addEventListener('click', e => {
+  if (suppressClick) return;
+  const oc = e.target.closest('.oc[data-r]');
+  if (oc) { e.stopPropagation(); return selectRound(oc.dataset.r); }
+  const b = e.target.closest('.rp'); if (!b) return;
+  if (b.dataset.act) return openPop(b.dataset.act, b);
+  if (b.dataset.r) selectRound(b.dataset.r);   // future rounds have an empty data-r
+});
+popEl.addEventListener('click', e => { const it = e.target.closest('.it[data-r]'); if (it) selectRound(it.dataset.r); });
+document.addEventListener('click', e => { if (!e.target.closest('#pop') && !e.target.closest('[data-act]')) popEl.classList.remove('open'); });
+
+// ================= Live UP/DOWN prices from the Polymarket order book =================
+let book = null;
+function loadBook() {
+  if (document.hidden) return;
+  fetch(`api/book?tf=${TF}`).then(r => r.ok ? r.json() : null).then(d => { if (d) { book = d; dirty = true; } }).catch(() => {});
+}
+
+// ================= Blocks =================
+const badge = (dir, active) => dir === 1 ? '<span class="badge up">▲ UP</span>' : dir === -1 ? '<span class="badge down">▼ DOWN</span>' : active ? '<span class="badge wait">WAIT</span>' : '';
+function renderExchanges() {
+  if (!S.blocks.exchanges) return;
+  let html = `<div class="ex-row"><span class="ex-dot" style="background:${C.twap};box-shadow:0 0 6px ${C.twap}"></span><span class="ex-name">BTC TWAP 60s</span><span class="ex-price num" style="color:var(--twap)">${fmtUsd(last[TWAP_SRC])}</span><div class="ex-meta"><span>Main line · Pyth BTC/USD (approx.)</span><span></span></div></div>`;
+  for (const k of ['bybit', 'binance', 'okx']) {
+    const dir = last[`exsig_${k}_direction`], tot = last[`exsig_${k}_total`], cor = last[`exsig_${k}_correct`];
+    const col = dir === 1 ? 'var(--up)' : dir === -1 ? 'var(--down)' : 'var(--text)';
+    const shown = S.candles ? S.candleEx === k : S.lines[k];
+    html += `<div class="ex-row ${shown ? '' : 'off'}"><span class="ex-dot" style="background:${C[k]}"></span><span class="ex-name">${EXN[k]} ${badge(dir, last[`exsig_${k}_active`])}</span><span class="ex-price num" style="color:${col}">${fmtUsd(last[k])}</span><div class="ex-meta"><span>Successful ${tot ? cor + '/' + tot : '—'}</span><span>Win rate ${tot ? (100 * cor / tot).toFixed(0) + '%' : '—'}</span></div></div>`;
+  }
+  $('ex-list').innerHTML = html;
+}
+function segs(el, n) { el.innerHTML = '<div class="g-seg"></div>'.repeat(n); return [...el.children]; }
+const G = { fl: segs($('g-flow-l'), 5), fr: segs($('g-flow-r'), 5), cv: segs($('g-cvol'), 10), cd: segs($('g-cdelta'), 10), ag: segs($('g-agg'), 10) };
+const paint = (s, on, c) => { s.style.background = on ? c : ''; s.style.boxShadow = on ? `0 0 6px ${c}66` : ''; };
+const fillUni = (arr, pct, c) => { const k = Math.round(Math.max(0, Math.min(100, pct || 0)) / 100 * arr.length); arr.forEach((s, i) => paint(s, i < k, c)); };
+let confirmedDir = 0;
+function renderFlow() {
+  if (!S.blocks.flow) return;
+  const f = last.flow_intensity;
+  if (f != null) { if (f > 15) confirmedDir = 1; else if (f < -15) confirmedDir = -1; }
+  const fc = (f || 0) >= 0 ? C.up : C.down;
+  const k = Math.round(Math.min(100, Math.abs(f || 0)) / 100 * 5);
+  G.fr.forEach((s, i) => paint(s, (f || 0) >= 0 && i < k, fc));
+  G.fl.forEach((s, i) => paint(s, (f || 0) < 0 && i >= 5 - k, fc));
+  const vf = $('v-flow'); vf.textContent = f == null ? '—' : (f >= 0 ? '+' : '') + f.toFixed(1) + '%'; vf.style.color = f == null ? '' : fc;
+  $('v-cvol').textContent = last.climax_volume == null ? '—' : last.climax_volume.toFixed(0) + '%';
+  fillUni(G.cv, last.climax_volume, C.text2);
+  const dc = (last.climax_delta_sign || 0) >= 0 ? C.up : C.down;
+  $('v-cdelta').textContent = last.climax_delta == null ? '—' : last.climax_delta.toFixed(0) + '%';
+  fillUni(G.cd, last.climax_delta, dc);
+  const ac = confirmedDir >= 0 ? C.up : C.down, a = last.agg_power;
+  const st = a == null ? '' : a > 80 ? ' · IGNITION' : a > 60 ? ' · ACTIVE' : ' · idle';
+  const va = $('v-agg'); va.textContent = a == null ? '—' : a.toFixed(0) + '% ' + (confirmedDir >= 0 ? '▲' : '▼') + st; va.style.color = a != null && a > 60 ? ac : '';
+  fillUni(G.ag, a, ac);
+}
+function renderMarket() {
+  const k = strikeOf(curRound), tw = last[TWAP_SRC];
+  if (tw != null) {
+    $('mk-twap').textContent = fmtUsd(tw);
+    const dl = $('mk-dl');
+    if (k != null) { const x = tw - k; dl.className = 'dl ' + (x >= 0 ? 'up' : 'down'); dl.textContent = (x >= 0 ? '▲ $' : '▼ $') + Math.abs(x).toFixed(0); } else dl.textContent = '';
+  }
+  const o = official.get(curRound);
+  $('mk-strike').textContent = fmtUsd(k);
+  $('mk-strike').style.color = (o && o.ptb) ? '' : 'var(--text-3)';
+  // Up/Down: live buy prices (best ask) from pricechart's Polymarket WebSocket, ~30 ms updates — the same
+  // numbers as Polymarket's Up/Down buttons. The polled book (1 s) is the fallback and gives bid/ask below.
+  const uk = TF === '15m' ? 'up15' : 'up', dk = TF === '15m' ? 'down15' : 'down', nowMs = Date.now();
+  // Live best ask from pricechart's Polymarket WebSocket (every change, keep-alive 1 s) is the
+  // main source. The polled REST book lags (seen 31c vs 6c live), so it is only the fallback.
+  const liveOk = k2 => last[k2] != null && nowMs - (lastAt[k2] || 0) < 3000 && roundOf(lastAt[k2] / 1000) === curRound;
+  if (liveOk(uk) && liveOk(dk)) {
+    $('mk-up').textContent = fmtC(last[uk]); $('mk-down').textContent = fmtC(last[dk]);
+    const sp = x => x && x.bid != null && x.ask != null ? `${(x.bid * 100).toFixed(0)}/${(x.ask * 100).toFixed(0)}` : '—';
+    $('mk-spread').textContent = book && book.start === curRound ? `live · bid/ask ${sp(book.up)} · ${sp(book.down)}` : 'live';
+  } else if (book && book.start === curRound && book.up && book.down) {
+    let u = book.up.ask != null ? book.up.ask : book.up.price, d = book.down.ask != null ? book.down.ask : book.down.price;
+    if (u != null && d != null && Math.abs(u + d - 1) > 0.05) {     // empty book at round end: last trades are stale
+      const two = x => x.bid != null && x.ask != null;
+      if (two(book.up)) d = 1 - u; else if (two(book.down)) u = 1 - d; else u = d = null;
+    }
+    $('mk-up').textContent = u == null ? '—' : fmtC(u); $('mk-down').textContent = d == null ? '—' : fmtC(d);
+    const sp = s => s.bid != null && s.ask != null ? `${(s.bid * 100).toFixed(0)}/${(s.ask * 100).toFixed(0)}` : '—';
+    $('mk-spread').textContent = `bid/ask ${sp(book.up)} · ${sp(book.down)}`;
+  } else { $('mk-up').textContent = '—'; $('mk-down').textContent = '—'; $('mk-spread').textContent = 'order book…'; }
+  const d = last.signal_direction, box = $('mk-sig');
+  box.classList.toggle('up', d === 1); box.classList.toggle('down', d === -1);
+  $('mk-sig-v').textContent = d === 1 ? '▲ UP' : d === -1 ? '▼ DOWN' : (last.signal_active ? 'WAIT' : '—');
+  const tot = last.signal_total, cor = last.signal_correct;
+  $('mk-sig-s').textContent = tot ? `Successful ${cor}/${tot} · Win rate ${(100 * cor / tot).toFixed(0)}%` : '—';
+}
+function tick() {
+  const now = Date.now() / 1000;
+  const rs = roundOf(now);
+  const left = Math.max(0, rs + RS - now);
+  $('mk-timer').classList.toggle('crit', left <= 30);
+  $('mk-range').textContent = new Date(rs * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: TZ }) + ', ' + hm(rs) + ' – ' + hm(rs + RS) + ' ET';
+  renderRounds(); renderVLines(); renderZones();
+}
+let dirty = false;
+function frame() {
+  if (dirty) { renderMarket(); renderExchanges(); renderFlow(); dirty = false; }
+  if (signalsDirty) renderSignals();
+}
+setInterval(frame, 250);
+setInterval(tick, 1000);
+// Round timer: recomputed from the system clock on every frame and written only when the shown
+// second changes, so a busy page cannot make it lag by a whole interval (seen ~2 s with setInterval).
+let shownL = -1;
+function drawClock() {
+  const now = Date.now() / 1000, rs = roundOf(now);
+  const L = Math.min(RS, Math.ceil(Math.max(0, rs + RS - now)));   // whole seconds rounded up, as Polymarket
+  if (L !== shownL) { shownL = L; $('mk-min').textContent = pad(Math.floor(L / 60)); $('mk-sec').textContent = pad(L % 60); }
+}
+function clockFrame() { drawClock(); requestAnimationFrame(clockFrame); }
+requestAnimationFrame(clockFrame);
+setInterval(drawClock, 200);   // fallback when frames are paused (hidden tab)
+setInterval(loadBook, 1000);
+setInterval(loadRounds, 10000);
+setInterval(loadSnaps, 5000);
+
+// ================= Order books: Polymarket (UP / DOWN token) and exchanges (one or all three) =================
+const fmtQ = (q, d) => q >= 1000 ? (q / 1000).toFixed(1) + 'k' : q.toFixed(d);
+function obSide(levels, cls, fmtP, fmtS, fmtT, n, colors) {
+  // levels: best first; rows drawn best nearest the spread
+  const rows = levels.slice(0, n);
+  let cum = 0; const cums = rows.map(l => (cum += l.q));
+  const max = cum || 1, big = Math.max(...rows.map(l => l.q)) * 0.999;
+  const html = rows.map((l, i) => {
+    const w = (100 * cums[i] / max).toFixed(1);
+    const bar = colors && l.per ? Object.keys(colors).map(k => l.per[k] ? `<i style="width:${(100 * cums[i] / max * l.per[k] / l.q).toFixed(1)}%;background:${colors[k]}33"></i>` : '').join('') : `<i style="width:${w}%"></i>`;
+    return `<div class="ob-row ${l.q >= big && rows.length > 3 ? 'big' : ''}"><div class="ob-bar" style="width:100%">${bar}</div><span class="px">${fmtP(l.p)}</span><span>${fmtS(l.q)}</span><span>${fmtT(l, cums[i])}</span></div>`;
+  });
+  if (cls === 'asks') html.reverse();
+  return `<div class="ob-side ${cls}">${html.join('')}</div>`;
+}
+// A failed update keeps the last book on screen, dimmed, with the time since the last good one.
+function obStale(el, msg) {
+  if (!el.dataset.ok) { el.innerHTML = `<div class="empty ob-empty">${msg}</div>`; return; }
+  el.classList.add('stale');
+  const m = el.querySelector('.ob-mid small');
+  if (m) m.textContent = `${msg} · last update ${Math.round((Date.now() - el.dataset.ok) / 1000)} s ago`;
+}
+const obRows = el => Math.max(3, Math.floor((el.clientHeight - 24 - 30 - 20) / 2 / 17));
+let pmBusy = false, xbBusy = false;
+function loadPMBook() {
+  if (!S.blocks.book || pmBusy) return;
+  pmBusy = true;
+  fetch(`api/pmbook?tf=${TF}`).then(r => r.ok ? r.json() : null).then(d => {
+    const el = $('pm-ob');
+    const sd = d && d[S.pmSide];
+    if (!sd) { obStale(el, 'No book for this round yet'); return; }
+    el.classList.remove('stale'); el.dataset.ok = Date.now();
+    const bids = sd.bids.map(([p, q]) => ({ p, q })).sort((a, b) => b.p - a.p);
+    const asks = sd.asks.map(([p, q]) => ({ p, q })).sort((a, b) => a.p - b.p);
+    const n = obRows(el), c = p => (p * 100).toFixed(1) + '¢';
+    const tot = (l) => '$' + fmtQ(l.p * l.q, 0);
+    const bb = bids[0], ba = asks[0];
+    const mid = bb && ba ? `<b>${c((bb.p + ba.p) / 2)}</b><small>spread ${((ba.p - bb.p) * 100).toFixed(1)}¢ · ${S.pmSide.toUpperCase()} · round ${hm(d.start)}</small>` : '<b>—</b><small>one-sided book</small>';
+    el.innerHTML = `<div class="ob-hd"><span>Price</span><span>Shares</span><span>Total</span></div>` +
+      obSide(asks, 'asks', c, q => fmtQ(q, 0), tot, n) + `<div class="ob-mid">${mid}</div>` + obSide(bids, 'bids', c, q => fmtQ(q, 0), tot, n);
+  }).catch(() => obStale($('pm-ob'), 'Polymarket not reachable')).finally(() => { pmBusy = false; });
+}
+function loadXBook() {
+  if (!S.blocks.xbook || xbBusy) return;
+  xbBusy = true;
+  const ex = S.xbEx;
+  const step = ex === 'all' ? Math.max(1, S.xbStep) : S.xbStep;
+  fetch(`api/depth?ex=${ex}&step=${step}`).then(r => r.ok ? r.json() : null).then(d => {
+    const el = $('x-ob');
+    if (!d || !d.bids || !d.asks) { obStale(el, 'Book not available'); return; }
+    el.classList.remove('stale'); el.dataset.ok = Date.now();
+    const norm = a => a.map(x => Array.isArray(x) ? { p: x[0], q: x[1] } : x);
+    let bids = norm(d.bids), asks = norm(d.asks);
+    if (ex !== 'all' && step > 0.1) { bids = groupLv(bids, step, Math.floor); asks = groupLv(asks, step, Math.ceil); }
+    const n = obRows(el) - (ex === 'all' ? 1 : 0);
+    const dec = step >= 1 ? 0 : 1, fp = p => p.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const colors = ex === 'all' ? { bybit: C.bybit, binance: C.binance, okx: C.okx } : null;
+    const bb = bids[0], ba = asks[0];
+    const bsum = bids.slice(0, n).reduce((a, l) => a + l.q, 0), asum = asks.slice(0, n).reduce((a, l) => a + l.q, 0);
+    const imb = bsum + asum ? Math.round(100 * (bsum - asum) / (bsum + asum)) : 0;
+    const mid = bb && ba ? `<b>${fp((bb.p + ba.p) / 2)}</b><small>${ex === 'all' ? 'Bybit + Binance + OKX, $' + step + ' step' : EXN[ex] + (step > 0.1 ? ', $' + step + ' step' : ' · spread ' + (ba.p - bb.p).toFixed(1))} · <span style="color:${imb >= 0 ? 'var(--up)' : 'var(--down)'}">bids ${imb >= 0 ? '+' : ''}${imb}%</span></small>` : '<b>—</b>';
+    el.innerHTML = `<div class="ob-hd"><span>Price</span><span>Size BTC</span><span>Total BTC</span></div>` +
+      obSide(asks, 'asks', fp, q => q.toFixed(3), (l, cum) => cum.toFixed(2), n, colors) + `<div class="ob-mid">${mid}</div>` + obSide(bids, 'bids', fp, q => q.toFixed(3), (l, cum) => cum.toFixed(2), n, colors) +
+      (colors ? `<div class="ob-legend">${Object.keys(colors).map(k => `<span><i style="background:${colors[k]}"></i>${EXN[k]}</span>`).join('')}</div>` : '');
+  }).catch(() => obStale($('x-ob'), 'Exchange not reachable')).finally(() => { xbBusy = false; });
+}
+function groupLv(levels, step, round) {   // levels best first -> grouped by step, best first
+  const out = [];
+  for (const l of levels) {
+    const p = Math.round(round(l.p / step) * step * 100) / 100, x = out[out.length - 1];
+    if (x && x.p === p) x.q += l.q; else out.push({ p, q: l.q });
+  }
+  return out;
+}
+function renderBookPills() {
+  for (const b of document.querySelectorAll('[data-pmside]')) b.classList.toggle('on', b.dataset.pmside === S.pmSide);
+  for (const b of document.querySelectorAll('[data-xbex]')) b.classList.toggle('on', b.dataset.xbex === S.xbEx);
+  $('xb-step').value = String(S.xbStep);
+  $('xb-step').querySelector('option[value="0.1"]').disabled = S.xbEx === 'all';
+  if (S.xbEx === 'all' && S.xbStep < 1) $('xb-step').value = '1';
+}
+for (const b of document.querySelectorAll('[data-pmside]')) b.onclick = () => { S.pmSide = b.dataset.pmside; save(); renderBookPills(); loadPMBook(); };
+for (const b of document.querySelectorAll('[data-xbex]')) b.onclick = () => { S.xbEx = b.dataset.xbex; save(); renderBookPills(); loadXBook(); };
+$('xb-step').onchange = e => { S.xbStep = +e.target.value; save(); loadXBook(); };
+renderBookPills();
+setInterval(() => { loadPMBook(); loadXBook(); }, 1000);
+
+function onBlocksChanged() {
+  loadPMBook(); loadXBook();
+  phoneOrder();
+  dirty = true; signalsDirty = true;
+  setTimeout(() => { if (S.blocks.chart && liveView) frameLive(); tick(); }, 300);
+}
+
+// ================= Boot =================
+let booted = false;
+const liveEl = $('live');
+function setLive(state, txt) { liveEl.className = 'live ' + state; liveEl.querySelector('span').textContent = txt; }
+Promise.all([
+  fetch('../history').then(r => r.json()),
+  fetch('api/pricehist').then(r => r.ok ? r.json() : []).catch(() => []),   // older prices (up to 6 h), kept by the server
+]).then(([recent, older]) => {
+  const first = recent.reduce((m, p) => Math.min(m, p.ts), Infinity);
+  const points = older.filter(p => p.ts < first).concat(recent);
   points.sort((a, b) => a.ts - b.ts);
   for (const p of points) ingest(p);
-  updateStats();
-  if (currentRoundStart !== null) chart.timeScale().setVisibleRange({ from: currentRoundStart - 10 * 60, to: currentRoundStart + FUTURE_ROUNDS_AHEAD * ROUND_SECONDS });
-  renderVLines();
-  // static demo: no live feed
-});
-
-function connectWS() {
+  booted = true;
+  if (curRound !== null) setStrikeLine();
+  applyFill(); applyGrid(); applyChartMode(); loadRounds(); loadBook(); loadSnaps(); computeZones();
+  requestAnimationFrame(() => { frameLive(); dirty = true; signalsDirty = true; frame(); tick(); });
+  connect();
+}).catch(() => { setLive('bad', 'No data'); setTimeout(() => location.reload(), 5000); });
+function connect() {
   const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
-  ws.onmessage = (ev) => {
-    const p = JSON.parse(ev.data);
-    ingest(p);
-    updateStats();
-  };
-  ws.onclose = () => setTimeout(connectWS, 2000);
+  ws.onopen = () => setLive('ok', 'Live');
+  ws.onmessage = ev => { ingest(JSON.parse(ev.data)); dirty = true; };
+  ws.onclose = () => { setLive('bad', 'Reconnecting'); setTimeout(connect, 2000); };
 }
-
-// ---------- Clock & round timer (pure browser time) ----------
-function pad(n) { return String(n).padStart(2, '0'); }
-function tickClock() {
-  const now = new Date();
-  document.getElementById('v-utc').textContent =
-    pad(now.getUTCHours()) + ':' + pad(now.getUTCMinutes()) + ':' + pad(now.getUTCSeconds()) + ' UTC';
-
-  padFutureTimeline();
-  renderVLines();
-
-  const el = document.getElementById('v-round-timer');
-  if (currentRoundStart === null) {
-    el.textContent = '—:—';
-    el.classList.remove('timer-critical');
-    return;
-  }
-  const nowSec = Math.floor(now.getTime() / 1000);
-  const remaining = Math.max(0, (currentRoundStart + ROUND_SECONDS) - nowSec);
-  el.textContent = pad(Math.floor(remaining / 60)) + ':' + pad(remaining % 60);
-  el.classList.toggle('timer-critical', remaining <= 60);
+addEventListener('resize', () => { if (liveView) frameLive(); });
+// Theme: System / Light / Dark. Applied in place: CSS variables change, then chart colours are read again.
+let themePref = document.documentElement.getAttribute('data-theme-pref') || 'auto';
+const sysLight = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+function applyTheme() {
+  const dark = themePref === 'dark' || (themePref !== 'light' && !(sysLight && sysLight.matches));
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme-pref', themePref);
+  Object.assign(C, { twap: css('--twap'), bybit: css('--bybit'), binance: css('--binance'), okx: css('--okx'), up: css('--up'), down: css('--down'), text3: css('--text-3'), grid: css('--grid'), strike: css('--strike'), cross: css('--cross'), crossBg: css('--cross-bg'), border: css('--border'), text2: css('--text-2'), sigOff: css('--sig-off'), vline: css('--vline') });
+  chart.applyOptions({ layout: { textColor: C.text3 }, rightPriceScale: { borderColor: C.border }, timeScale: { borderColor: C.border },
+    crosshair: { vertLine: { color: C.cross, labelBackgroundColor: C.crossBg }, horzLine: { color: C.cross, labelBackgroundColor: C.crossBg } } });
+  applyGrid();
+  candleSeries.applyOptions({ upColor: C.up, downColor: C.down, borderUpColor: C.up, borderDownColor: C.down, wickUpColor: C.up, wickDownColor: C.down });
+  for (const k of ['bybit', 'binance', 'okx']) exSeries[k].applyOptions({ color: C[k] });
+  for (const g of strikeSegs.values()) g.s.applyOptions({ color: C.strike });
+  twapSeries.applyOptions({ lineColor: C.twap }); applyFill();
+  document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('on', b.dataset.themeBtn === themePref));
+  renderOptions(); renderVLines(); renderZones(); renderRounds();
+  dirty = true; signalsDirty = true;
 }
-setInterval(tickClock, 1000);
-tickClock();
+document.querySelectorAll('[data-theme-btn]').forEach(b => {
+  b.classList.toggle('on', b.dataset.themeBtn === themePref);
+  b.addEventListener('click', () => {
+    if (b.dataset.themeBtn === themePref) return;
+    themePref = b.dataset.themeBtn;
+    try { if (themePref === 'auto') localStorage.removeItem('theme'); else localStorage.setItem('theme', themePref); } catch (e) {}
+    applyTheme();
+  });
+});
+if (sysLight) sysLight.addEventListener('change', () => { if (themePref === 'auto') applyTheme(); });
+})();
 </script>
-<div id="demo-banner" style="position:fixed;left:10px;bottom:10px;width:236px;z-index:99;background:#111;color:#fff;font:12px/1.4 system-ui,sans-serif;padding:8px 10px;border-radius:6px;opacity:.92">Frozen demo snapshot recorded 2026-12-21 11:23 UTC. Not live data. Not financial advice. Charts: TradingView Lightweight Charts.</div>
+<script>
+(function(){var tb=document.querySelector('.topbar');if(!tb)return;function f(){document.documentElement.style.setProperty('--tb-h',tb.offsetHeight+'px');}
+f();if(window.ResizeObserver)new ResizeObserver(f).observe(tb);window.addEventListener('resize',f);})();
+</script>
 </body>
 </html>
