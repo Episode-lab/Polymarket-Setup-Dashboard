@@ -15,7 +15,15 @@
 
 > **Disclaimer.** This is a **research project**. **Nothing is sold here:** no subscriptions, no paid features, no payments, no trading signals as a service. The dashboard is analytics only and is not financial advice, not an offer and not a recommendation to buy, sell or trade. Signals and win rates describe the past and do not predict results. Data can be delayed, incomplete or wrong. Prediction markets carry a high risk of loss and are restricted in some countries: use them only where it is legal for you. Not affiliated with or endorsed by Polymarket, Chainlink, Pyth, Binance, Bybit, OKX or TradingView. Names are used only to identify data sources. Trademarks belong to their owners.
 
+**Dark theme, with zone 60**
+
 ![Polymarket Setup Dashboard 2.0, dark theme: candles, support and resistance zones, Polymarket order book and exchange order book](assets/v2-desktop-dark.png)
+
+**Light theme**
+
+![Polymarket Setup Dashboard 2.0, light theme: Bybit candles, order books, signals](assets/v2-desktop-light.png)
+
+More screenshots (phone, light and dark) are in [Screenshots](#screenshots).
 
 ## Contents
 
