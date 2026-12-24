@@ -1,7 +1,7 @@
-# Polymarket Setup Dashboard 2.0: Emir defterleri, mumlar ve destek ile direnç bölgeleriyle BTC Up or Down turları
+# Polymarket Setup Dashboard 2.1: Emir defterleri, mumlar ve destek ile direnç bölgeleriyle BTC Up or Down turları
 
 [![Demo](https://img.shields.io/badge/demo-frozen%20snapshot-blue)](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
-![Version](https://img.shields.io/badge/version-2.0-orange)
+![Version](https://img.shields.io/badge/version-2.1-orange)
 ![Status](https://img.shields.io/badge/status-research%20project-informational)
 ![Stack](https://img.shields.io/badge/stack-Go%20%2B%20HTML%20%2B%20JS-lightgrey)
 ![Orders](https://img.shields.io/badge/places%20orders-no-success)
@@ -9,7 +9,7 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Türkçe** · [Español](README.es.md)
 
-[Değişiklik günlüğü](CHANGELOG.md) · [Demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
+[Değişiklik günlüğü](CHANGELOG.tr.md) · [Demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
 
 **Polymarket Setup Dashboard**, Polymarket Bitcoin "Up or Down" 5 dakikalık turları için bir analiz ekranıdır. Tek bir sayfa; turu (price to beat — karşılaştırma fiyatı, kalan süre, Up ve Down fiyatları), Bybit, Binance ve OKX üzerindeki BTC fiyatını çizgiler veya mumlar olarak, destek ve direnç bölgelerini, Polymarket emir defterini, üç borsanın süresiz vadeli işlem (perpetual futures) emir defterlerini, akış göstergelerini ve sonuçlarıyla birlikte yön sinyallerinin kaydını gösterir.
 
@@ -30,6 +30,7 @@ Daha fazla ekran görüntüsü (telefon, açık ve koyu) [Ekran görüntüleri](
 ## İçindekiler
 
 - [Demo](#demo)
+- [Sürüm 2.1'deki yenilikler](#sürüm-21deki-yenilikler)
 - [Sürüm 2.0'daki yenilikler](#sürüm-20daki-yenilikler)
 - [Bloklar](#bloklar)
 - [Ekran görüntüleri](#ekran-görüntüleri)
@@ -44,6 +45,21 @@ Daha fazla ekran görüntüsü (telefon, açık ve koyu) [Ekran görüntüleri](
 ## Demo
 
 [Demo sayfasını](https://episode-lab.github.io/Polymarket-Setup-Dashboard/) açın. Bu, 2026-12-23 tarihinde 15:32 UTC'de kaydedilmiş **donmuş bir anlık görüntüdür**. Canlı değildir: saat, fiyatlar ve emir defterleri hareket etmez. Kontroller çalışır: blokları açma ve kapatma, sürükleme ve yeniden boyutlandırma, mumlar, bölgeler, emir defteri tarafı ve fiyat adımı, tema. Sayfadaki sayılar (örneğin başarılı sinyaller ve win rate) o ana ait değerlerdir, bir performans geçmişi değildir. Anlık görüntü 5 dakikalık turları kapsar.
+
+## Sürüm 2.1'deki yenilikler
+
+Sürüm 2.1, grafiği ve telefon yerleşimini düzeltir.
+
+| 2.1'deki yenilikler | Ne yapar |
+|---|---|
+| Veri duraklamalarında çizgi yok | Bir kaynak 6 saniyeden uzun süre veri göndermezse, grafik çapraz çizgi yerine boşluk bırakır. |
+| Uykudan sonra yetişme | Sekme gizli kaldıktan veya bağlantı 5 saniyeden uzun süre kesildikten sonra sayfa geçmişi yeniden yükler. Telefon ekranı kilitlendikten sonra sıçrama olmaz. |
+| Telefonda kaydırma ve fiyat ölçeği | Grafikte dikey kaydırma sayfayı kaydırır. Fiyat ölçeği TWAP çevresinde ±$500 ile sınırlıdır; çift dokunuş otomatik ölçeği geri getirir. |
+| Telefonda üst çubuk | Logo, dönem düğmeleri, Live ve ayarlar tek satıra sığar. |
+| 1H ve 1D düğmeleri | Şimdilik görünür ama devre dışıdır: bu dönemler uzun bir fiyat geçmişi gerektirir. |
+| Price-to-beat çizgisi | Daha kalın ve yeşil ile kırmızı bölgelerde daha kolay görülür. Rengi Settings içinde seçin: Contrast, Amber veya Soft. |
+
+Değişikliklerin tam listesi [değişiklik günlüğündedir](CHANGELOG.tr.md).
 
 ## Sürüm 2.0'daki yenilikler
 
@@ -64,7 +80,7 @@ Sürüm 2.0 yeni bir sayfadır. Sürüm 1'de kutucuklu tek bir grafik vardı. S�
 | Bağlantı durumu | Live düğmesinin arkasında Bybit, Binance, OKX ve Polymarket'e gidiş-dönüş süresi |
 | Daha hızlı yükleme | Başlangıçta noktalar tamponlara gider ve grafik sonunda bir kez çizilir |
 
-Değişikliklerin tam listesi [değişiklik günlüğündedir](CHANGELOG.md).
+Değişikliklerin tam listesi [değişiklik günlüğündedir](CHANGELOG.tr.md).
 
 ## Bloklar
 

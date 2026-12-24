@@ -1,7 +1,7 @@
-# Polymarket Setup Dashboard 2.0: rondas BTC Up or Down con libros de órdenes, velas y zonas de soporte y resistencia
+# Polymarket Setup Dashboard 2.1: rondas BTC Up or Down con libros de órdenes, velas y zonas de soporte y resistencia
 
 [![Demo](https://img.shields.io/badge/demo-frozen%20snapshot-blue)](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
-![Version](https://img.shields.io/badge/version-2.0-orange)
+![Version](https://img.shields.io/badge/version-2.1-orange)
 ![Status](https://img.shields.io/badge/status-research%20project-informational)
 ![Stack](https://img.shields.io/badge/stack-Go%20%2B%20HTML%20%2B%20JS-lightgrey)
 ![Orders](https://img.shields.io/badge/places%20orders-no-success)
@@ -9,7 +9,7 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Türkçe](README.tr.md) · **Español**
 
-[Registro de cambios](CHANGELOG.md) · [Demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
+[Registro de cambios](CHANGELOG.es.md) · [Demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
 
 **Polymarket Setup Dashboard** es una pantalla de análisis para las rondas de 5 minutos «Up or Down» de Polymarket Bitcoin. Una sola página muestra la ronda (price to beat —el precio de referencia—, tiempo restante, precios de Up y Down), el precio de BTC en Bybit, Binance y OKX como líneas o velas, zonas de soporte y resistencia, el libro de órdenes de Polymarket, los libros de órdenes de futuros perpetuos de tres exchanges, indicadores de flujo y un registro de señales de dirección con sus resultados.
 
@@ -30,6 +30,7 @@ Hay más capturas de pantalla (teléfono, claro y oscuro) en [Capturas de pantal
 ## Contenido
 
 - [Demo](#demo)
+- [Novedades de la versión 2.1](#novedades-de-la-versión-21)
 - [Novedades de la versión 2.0](#novedades-de-la-versión-20)
 - [Bloques](#bloques)
 - [Capturas de pantalla](#capturas-de-pantalla)
@@ -44,6 +45,21 @@ Hay más capturas de pantalla (teléfono, claro y oscuro) en [Capturas de pantal
 ## Demo
 
 Abra la [página de demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/). Es una **instantánea congelada** grabada el 2026-12-23 a las 15:32 UTC. No es en vivo: el reloj, los precios y los libros de órdenes no se mueven. Los controles funcionan: activar y desactivar bloques, arrastrar y cambiar el tamaño, velas, zonas, lado del libro de órdenes y paso de precio, tema. Los números de la página (por ejemplo, señales exitosas y win rate) son valores de ese momento, no un historial de resultados. La instantánea cubre rondas de 5 minutos.
+
+## Novedades de la versión 2.1
+
+La versión 2.1 corrige el gráfico y el diseño en el teléfono.
+
+| Novedad en 2.1 | Qué hace |
+|---|---|
+| Sin línea sobre las pausas de datos | Si una fuente no envía nada durante más de 6 s, el gráfico deja un hueco en lugar de una línea diagonal. |
+| Recuperación tras la suspensión | Si la pestaña estuvo oculta o la conexión estuvo caída más de 5 s, la página carga de nuevo el historial. Sin saltos tras bloquear la pantalla del teléfono. |
+| Desplazamiento en el teléfono y escala de precio | Un gesto vertical sobre el gráfico desplaza la página. La escala de precio se limita a ±$500 alrededor del TWAP; un doble toque restablece la escala automática. |
+| Barra superior en el teléfono | El logotipo, los botones de periodo, Live y los ajustes caben en una sola línea. |
+| Botones 1H y 1D | Se muestran, pero están desactivados por ahora: estos periodos necesitan un historial de precios largo. |
+| Línea de Price to beat | Más gruesa y más visible sobre las zonas verdes y rojas. Color en Settings: Contrast, Amber o Soft. |
+
+Los detalles están en el [registro de cambios](CHANGELOG.es.md).
 
 ## Novedades de la versión 2.0
 
@@ -64,7 +80,7 @@ La versión 2.0 es una página nueva. La versión 1 tenía un solo gráfico con 
 | Estado de la conexión | Tiempo de ida y vuelta a Bybit, Binance, OKX y Polymarket detrás del botón Live |
 | Carga más rápida | Durante el inicio los puntos van a búferes y el gráfico se dibuja una sola vez al final |
 
-La lista completa de cambios está en el [registro de cambios](CHANGELOG.md).
+La lista completa de cambios está en el [registro de cambios](CHANGELOG.es.md).
 
 ## Bloques
 

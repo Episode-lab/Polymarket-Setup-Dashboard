@@ -1,7 +1,7 @@
-# Polymarket Setup Dashboard 2.0: BTC Up or Down rounds with order books, candles and support/resistance zones
+# Polymarket Setup Dashboard 2.1: BTC Up or Down rounds with order books, candles and support/resistance zones
 
 [![Demo](https://img.shields.io/badge/demo-frozen%20snapshot-blue)](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
-![Version](https://img.shields.io/badge/version-2.0-orange)
+![Version](https://img.shields.io/badge/version-2.1-orange)
 ![Status](https://img.shields.io/badge/status-research%20project-informational)
 ![Stack](https://img.shields.io/badge/stack-Go%20%2B%20HTML%20%2B%20JS-lightgrey)
 ![Orders](https://img.shields.io/badge/places%20orders-no-success)
@@ -30,6 +30,7 @@ More screenshots (phone, light and dark) are in [Screenshots](#screenshots).
 ## Contents
 
 - [Demo](#demo)
+- [What is new in 2.1](#what-is-new-in-21)
 - [What is new in 2.0](#what-is-new-in-20)
 - [Blocks](#blocks)
 - [Screenshots](#screenshots)
@@ -44,6 +45,21 @@ More screenshots (phone, light and dark) are in [Screenshots](#screenshots).
 ## Demo
 
 Open the [demo page](https://episode-lab.github.io/Polymarket-Setup-Dashboard/). It is a **frozen snapshot** recorded on 2026-12-23 at 15:32 UTC. It is not live: the clock, the prices and the order books do not move. The controls work: blocks on and off, drag and resize, candles, zones, order book side and price step, theme. The numbers on the page (for example successful signals and win rate) are values from that moment, not a track record. The snapshot covers 5-minute rounds.
+
+## What is new in 2.1
+
+Version 2.1 fixes the chart and the phone layout.
+
+| New in 2.1 | What it does |
+|---|---|
+| No line across data pauses | If a source sends nothing for more than 6 s, the chart leaves a gap instead of a diagonal line. |
+| Catch-up after sleep | After the tab was hidden or the connection was down for more than 5 s, the page loads the history again. No jump after a phone screen lock. |
+| Phone scroll and price scale | A vertical swipe on the chart scrolls the page. The price scale is limited to ±$500 around the TWAP; a double tap returns the automatic scale. |
+| Phone top bar | Logo, period buttons, Live and settings fit in one line. |
+| 1H and 1D buttons | Shown but disabled for now: these periods need a long price history. |
+| Price-to-beat line | Thicker and easier to see on green and red zones. Colour in Settings: Contrast, Amber or Soft. |
+
+Details are in the [changelog](CHANGELOG.md).
 
 ## What is new in 2.0
 

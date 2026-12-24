@@ -1,7 +1,7 @@
-# Polymarket Setup Dashboard 2.0: BTC-Up-or-Down-Runden mit Orderbüchern, Kerzen und Unterstützungs- und Widerstandszonen
+# Polymarket Setup Dashboard 2.1: BTC-Up-or-Down-Runden mit Orderbüchern, Kerzen und Unterstützungs- und Widerstandszonen
 
 [![Demo](https://img.shields.io/badge/demo-frozen%20snapshot-blue)](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
-![Version](https://img.shields.io/badge/version-2.0-orange)
+![Version](https://img.shields.io/badge/version-2.1-orange)
 ![Status](https://img.shields.io/badge/status-research%20project-informational)
 ![Stack](https://img.shields.io/badge/stack-Go%20%2B%20HTML%20%2B%20JS-lightgrey)
 ![Orders](https://img.shields.io/badge/places%20orders-no-success)
@@ -9,7 +9,7 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · **Deutsch** · [Français](README.fr.md) · [Türkçe](README.tr.md) · [Español](README.es.md)
 
-[Änderungsprotokoll](CHANGELOG.md) · [Demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
+[Änderungsprotokoll](CHANGELOG.de.md) · [Demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
 
 **Polymarket Setup Dashboard** ist ein Analysebildschirm für die 5-Minuten-Runden „Up or Down“ von Polymarket Bitcoin. Eine Seite zeigt die Runde (price to beat – der Vergleichspreis, Restzeit, Preise für Up und Down), den BTC-Preis auf Bybit, Binance und OKX als Linien oder Kerzen, Unterstützungs- und Widerstandszonen, das Polymarket-Orderbuch, die Orderbücher der Perpetual Futures von drei Börsen, Fluss-Anzeigen und ein Protokoll der Richtungssignale mit ihren Ergebnissen.
 
@@ -30,6 +30,7 @@ Weitere Screenshots (Handy, hell und dunkel) finden Sie unter [Screenshots](#scr
 ## Inhalt
 
 - [Demo](#demo)
+- [Was ist neu in 2.1](#was-ist-neu-in-21)
 - [Was ist neu in 2.0](#was-ist-neu-in-20)
 - [Blöcke](#blöcke)
 - [Screenshots](#screenshots)
@@ -44,6 +45,21 @@ Weitere Screenshots (Handy, hell und dunkel) finden Sie unter [Screenshots](#scr
 ## Demo
 
 Öffnen Sie die [Demo-Seite](https://episode-lab.github.io/Polymarket-Setup-Dashboard/). Sie ist ein **eingefrorener Schnappschuss**, aufgezeichnet am 2026-12-23 um 15:32 UTC. Sie ist nicht live: Uhr, Preise und Orderbücher bewegen sich nicht. Die Bedienelemente funktionieren: Blöcke ein- und ausschalten, Ziehen und Größe ändern, Kerzen, Zonen, Seite des Orderbuchs und Preisschritt, Design. Die Zahlen auf der Seite (zum Beispiel erfolgreiche Signale und Win Rate) sind Werte aus diesem Moment, keine Erfolgsbilanz. Der Schnappschuss umfasst 5-Minuten-Runden.
+
+## Was ist neu in 2.1
+
+Version 2.1 behebt Fehler im Diagramm und im Handy-Layout.
+
+| Neu in 2.1 | Was es tut |
+|---|---|
+| Keine Linie über Datenpausen | Sendet eine Quelle länger als 6 s nichts, lässt das Diagramm eine Lücke statt einer schrägen Linie. |
+| Aufholen nach dem Ruhezustand | War der Tab verborgen oder die Verbindung länger als 5 s unterbrochen, lädt die Seite den Verlauf neu. Kein Sprung nach der Bildschirmsperre des Handys. |
+| Handy: Scrollen und Preisskala | Ein vertikales Wischen auf dem Diagramm scrollt die Seite. Die Preisskala ist auf ±$500 um den TWAP begrenzt; ein Doppeltippen stellt die automatische Skala wieder her. |
+| Handy: obere Leiste | Logo, Periodenschaltflächen, Live und Einstellungen passen in eine Zeile. |
+| Schaltflächen 1H und 1D | Sichtbar, aber vorerst deaktiviert: Diese Perioden brauchen einen langen Preisverlauf. |
+| Price-to-beat-Linie | Dicker und auf grünen und roten Zonen besser zu sehen. Farbe in den Einstellungen: Contrast, Amber oder Soft. |
+
+Details finden Sie im [Änderungsprotokoll](CHANGELOG.de.md).
 
 ## Was ist neu in 2.0
 
@@ -64,7 +80,7 @@ Version 2.0 ist eine neue Seite. Version 1 hatte ein Diagramm mit Kacheln. Versi
 | Verbindungsstatus | Laufzeit zu Bybit, Binance, OKX und Polymarket hinter der Schaltfläche Live |
 | Schnelleres Laden | Beim Start gehen die Punkte in Puffer, und das Diagramm wird am Ende einmal gezeichnet |
 
-Die vollständige Liste der Änderungen finden Sie im [Änderungsprotokoll](CHANGELOG.md).
+Die vollständige Liste der Änderungen finden Sie im [Änderungsprotokoll](CHANGELOG.de.md).
 
 ## Blöcke
 

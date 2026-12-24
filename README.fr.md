@@ -1,7 +1,7 @@
-# Polymarket Setup Dashboard 2.0 : rounds BTC Up or Down avec carnets d'ordres, bougies et zones de support et de résistance
+# Polymarket Setup Dashboard 2.1 : rounds BTC Up or Down avec carnets d'ordres, bougies et zones de support et de résistance
 
 [![Demo](https://img.shields.io/badge/demo-frozen%20snapshot-blue)](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
-![Version](https://img.shields.io/badge/version-2.0-orange)
+![Version](https://img.shields.io/badge/version-2.1-orange)
 ![Status](https://img.shields.io/badge/status-research%20project-informational)
 ![Stack](https://img.shields.io/badge/stack-Go%20%2B%20HTML%20%2B%20JS-lightgrey)
 ![Orders](https://img.shields.io/badge/places%20orders-no-success)
@@ -9,7 +9,7 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · **Français** · [Türkçe](README.tr.md) · [Español](README.es.md)
 
-[Journal des modifications](CHANGELOG.md) · [Démo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
+[Journal des modifications](CHANGELOG.fr.md) · [Démo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
 
 **Polymarket Setup Dashboard** est un écran d'analyse pour les rounds de 5 minutes « Up or Down » de Polymarket Bitcoin. Une seule page affiche le round (price to beat — le prix de référence, temps restant, prix Up et Down), le prix du BTC sur Bybit, Binance et OKX en lignes ou en bougies, des zones de support et de résistance, le carnet d'ordres Polymarket, les carnets d'ordres des futures perpétuels de trois bourses, des jauges de flux et un journal des signaux de direction avec leurs résultats.
 
@@ -30,6 +30,7 @@ D'autres captures d'écran (téléphone, clair et sombre) se trouvent dans [Capt
 ## Sommaire
 
 - [Démo](#démo)
+- [Quoi de neuf dans la 2.1](#quoi-de-neuf-dans-la-21)
 - [Quoi de neuf dans la 2.0](#quoi-de-neuf-dans-la-20)
 - [Blocs](#blocs)
 - [Captures d'écran](#captures-décran)
@@ -44,6 +45,21 @@ D'autres captures d'écran (téléphone, clair et sombre) se trouvent dans [Capt
 ## Démo
 
 Ouvrez la [page de démo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/). C'est un **instantané figé** enregistré le 2026-12-23 à 15:32 UTC. Il n'est pas en direct : l'horloge, les prix et les carnets d'ordres ne bougent pas. Les commandes fonctionnent : activer et désactiver les blocs, glisser et redimensionner, bougies, zones, côté du carnet d'ordres et pas de prix, thème. Les chiffres de la page (par exemple les signaux réussis et le win rate) sont des valeurs de cet instant, pas un historique de performance. L'instantané couvre les rounds de 5 minutes.
+
+## Quoi de neuf dans la 2.1
+
+La version 2.1 corrige le graphique et la disposition sur téléphone.
+
+| Nouveau dans la 2.1 | Ce que cela fait |
+|---|---|
+| Pas de ligne à travers les pauses de données | Si une source n'envoie rien pendant plus de 6 s, le graphique laisse un trou au lieu d'une ligne diagonale. |
+| Rattrapage après la veille | Si l'onglet était masqué ou la connexion coupée pendant plus de 5 s, la page recharge l'historique. Plus de saut après le verrouillage de l'écran du téléphone. |
+| Défilement et échelle des prix sur téléphone | Un balayage vertical sur le graphique fait défiler la page. L'échelle des prix est limitée à ±$500 autour du TWAP ; un double toucher rétablit l'échelle automatique. |
+| Barre du haut sur téléphone | Le logo, les boutons de période, Live et les réglages tiennent sur une seule ligne. |
+| Boutons 1H et 1D | Affichés mais désactivés pour l'instant : ces périodes demandent un long historique de prix. |
+| Ligne price to beat | Plus épaisse et plus facile à voir sur les zones vertes et rouges. Couleur dans Settings : Contrast, Amber ou Soft. |
+
+La liste complète des changements se trouve dans le [journal des modifications](CHANGELOG.fr.md).
 
 ## Quoi de neuf dans la 2.0
 
@@ -64,7 +80,7 @@ La version 2.0 est une nouvelle page. La version 1 avait un seul graphique avec 
 | État de la connexion | Temps aller-retour vers Bybit, Binance, OKX et Polymarket derrière le bouton Live |
 | Chargement plus rapide | Au démarrage, les points vont dans des tampons et le graphique est dessiné une seule fois à la fin |
 
-La liste complète des changements se trouve dans le [journal des modifications](CHANGELOG.md).
+La liste complète des changements se trouve dans le [journal des modifications](CHANGELOG.fr.md).
 
 ## Blocs
 

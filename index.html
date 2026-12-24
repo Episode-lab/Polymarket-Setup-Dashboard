@@ -6,11 +6,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08080a" id="meta-tc">
-<title>Polymarket Setup Dashboard 2.0 · BTC Rounds (frozen demo)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/gridstack@10.3.1/dist/gridstack.min.css">
+<title>Polymarket Setup Dashboard 2.1 · BTC Rounds (frozen demo)</title>
 <script>
 /* Frozen demo: this public page has no server. The clock is frozen at the moment the data was recorded,
    requests are answered from recorded files in data/v2/, and there is no live feed. */
@@ -38,6 +34,10 @@
   window.WebSocket.prototype.close=function(){};window.WebSocket.prototype.send=function(){};
 })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/gridstack@10.3.1/dist/gridstack.min.css">
 <script src="https://unpkg.com/gridstack@10.3.1/dist/gridstack-all.js"></script>
 <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>(function(){var t='auto';try{t=localStorage.getItem('theme')||'auto';}catch(e){}var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark'||q==='auto')t=q;
@@ -54,7 +54,7 @@ document.documentElement.setAttribute('data-theme',d?'dark':'light');document.do
     --topbar: #050506; --chart-bg: #000; --zone-lbl: rgba(8,8,10,.75); --chip: #1d1f25; --chip-h: #262930;
     --sel-bg: #f4f4f5; --sel-fg: #0b0b0d; --bar-off: #3a3d45; --pop: #16181d; --pop-h: #1f2228; --seg-off: #1f1f25;
     --drawer: #0d0d10; --sw-off: #2a2a31; --sw-knob: #d4d4d8; --grid: #16161b; --cross: #3f3f46; --cross-bg: #27272a;
-    --strike: rgba(244,244,245,.6); --sig-off: #3a3a42; --vline: rgba(161,161,170,.25); color-scheme: dark;
+    --strike: rgba(255,255,255,.95); --strike-amber: #fbbf24; --strike-soft: rgba(244,244,245,.6); --sig-off: #3a3a42; --vline: rgba(161,161,170,.25); color-scheme: dark;
   }
   :root[data-theme="light"] {
     --bg: #f5f6f8; --panel: #ffffff; --panel-2: #eef0f3; --border: #e2e5ea; --border-2: #cdd2da;
@@ -64,7 +64,7 @@ document.documentElement.setAttribute('data-theme',d?'dark':'light');document.do
     --topbar: #ffffff; --chart-bg: #ffffff; --zone-lbl: rgba(255,255,255,.85); --chip: #eceef2; --chip-h: #e2e5ea;
     --sel-bg: #0f1115; --sel-fg: #ffffff; --bar-off: #c9cdd4; --pop: #ffffff; --pop-h: #f1f3f6; --seg-off: #e5e7eb;
     --drawer: #ffffff; --sw-off: #cfd4db; --sw-knob: #ffffff; --grid: #eef0f3; --cross: #9aa1ad; --cross-bg: #4a505c;
-    --strike: rgba(15,17,21,.6); --sig-off: #c9cdd4; --vline: rgba(74,80,92,.25); color-scheme: light;
+    --strike: #111318; --strike-amber: #b45309; --strike-soft: rgba(15,17,21,.6); --sig-off: #c9cdd4; --vline: rgba(74,80,92,.25); color-scheme: light;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
@@ -80,6 +80,7 @@ document.documentElement.setAttribute('data-theme',d?'dark':'light');document.do
   .theme-seg button { flex: 1; }
   .seg { display: flex; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
   .seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .seg button:disabled { opacity: .38; cursor: default; }
   .seg button.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-2); }
   .spacer { flex: 1; }
   .net { display: flex; align-items: center; gap: 12px; margin-right: 14px; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -89,13 +90,16 @@ document.documentElement.setAttribute('data-theme',d?'dark':'light');document.do
   .net svg { width: 14px; height: 12px; }
   .net .nd .ms { min-width: 34px; }
   .net .nd.bad .ms { color: var(--down); }
-  @media (max-width: 900px) { .topbar { flex-wrap: wrap; height: auto; min-height: 52px; padding-bottom: 6px; } .net .ns { display: inline; color: var(--text-3); } .net .unit { display: none; } .net { order: 10; flex-basis: 100%; justify-content: space-between; margin: 6px 0 0; gap: 4px; font-size: 11px; } .net .nm { display: none; } .net .nd .ms { min-width: 0; } }
+  @media (max-width: 900px) { .topbar { flex-wrap: nowrap; height: 52px; } .net .ns { display: inline; color: var(--text-3); } .net .unit { display: none; } .net { order: 10; flex-basis: 100%; justify-content: space-between; margin: 6px 0 0; gap: 4px; font-size: 11px; } .net .nm { display: none; } .net .nd .ms { min-width: 0; } }
   .live { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
   .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
   .live.ok i { background: var(--up); box-shadow: 0 0 8px var(--up); }
   .live.bad i { background: var(--down); }
   /* Connection times are hidden behind the Live button; a click opens them */
-  .lw { position: relative; margin-left: auto; }
+  .lw { position: relative; margin-left: auto; flex: none; }
+  #open-settings { flex: none; }
+  @media (max-width: 480px) { .topbar { gap: 6px; padding: 0 8px; } .brand { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 12px; } .seg { padding: 2px; } .seg button { padding: 4px 6px; font-size: 12px; } button.live { padding: 4px 4px; font-size: 11px; } #open-settings { width: 32px; height: 32px; } }
+  @media (max-width: 400px) { .brand { font-size: 11px; letter-spacing: 0; } .topbar { gap: 5px; } }
   button.live { background: none; border: 1px solid transparent; border-radius: 999px; padding: 5px 10px; cursor: pointer; font: inherit; font-size: 12px; color: var(--text-2); }
   button.live:hover, .lw.open button.live { border-color: var(--border-2); background: var(--chip); }
   .lw .net { display: none; }
@@ -342,7 +346,7 @@ document.documentElement.setAttribute('data-theme',d?'dark':'light');document.do
 <body>
 <div class="topbar">
   <div class="brand">&gt;_ episode <b>lab</b><small>BTC rounds · demo</small></div>
-  <div class="seg" id="tf"><button data-tf="5m">5M</button><button data-tf="15m">15M</button></div>
+  <div class="seg" id="tf"><button data-tf="5m">5M</button><button data-tf="15m">15M</button><button data-tf="1h" disabled title="1 hour rounds: coming later">1H</button><button data-tf="1d" disabled title="1 day rounds: coming later">1D</button></div>
   <div class="spacer"></div>
   <div class="lw" id="lw">
     <button class="live" id="live" type="button" title="Connection status: click to show answer times"><i></i><span>Connecting</span></button>
@@ -431,6 +435,7 @@ document.documentElement.setAttribute('data-theme',d?'dark':'light');document.do
       <p class="dr-note">A profile keeps everything: which blocks are on, their places and sizes, chart, zones, signals and book settings. Profiles are stored on the server, so a profile saved on the computer can be applied on the phone and back.</p>
     </div>
     <div class="dr-sec"><h4>Chart: exchange lines</h4><div id="opt-lines"></div>
+      <label class="opt"><span class="l">Price to beat line</span><select id="strike-col"><option value="contrast">Contrast (white / black)</option><option value="amber">Amber</option><option value="soft">Soft (old)</option></select></label>
       <label class="opt"><span class="l">Grid</span><span class="sw"><input type="checkbox" id="g-on"><span></span></span></label>
       <label class="opt"><span class="l">Gradient under the TWAP line</span><span class="sw"><input type="checkbox" id="f-on"><span></span></span></label>
     </div>
@@ -476,7 +481,7 @@ const DEFAULT_LAYOUT = {
 };
 const DEFAULTS = {
   tf: '5m',
-  blocks: { chart: true, exchanges: true, flow: true, book: true, xbook: true, signals: true }, pmSide: 'up', xbEx: 'all', xbStep: 10,
+  blocks: { chart: true, exchanges: true, flow: true, book: false, xbook: false, signals: true }, pmSide: 'up', xbEx: 'bybit', xbStep: 0.1,
   layout: DEFAULT_LAYOUT,
   lines: { bybit: true, binance: true, okx: false },
   candles: false, candleEx: 'binance', candleStep: 15, netOn: true, drOpen: { Blocks: true }, sigSrc: { poly: true, bybit: true, binance: false, okx: false }, zoneSet: { 5: 0, 15: 0, 60: 0 }, zoneEx: 'bybit', fill: true, grid: false,
@@ -666,6 +671,8 @@ $('c-on').onchange = e => { S.candles = e.target.checked; save(); applyChartMode
 $('candle-btn').onclick = () => { S.candles = !S.candles; save(); applyChartMode(); computeZones(); renderZones(); };
 const setZone = (st, v) => { S.zoneSet[st] = v; save(); renderOptions(); computeZones(); renderZones(); };
 for (const b of document.querySelectorAll('[data-zs]')) b.onclick = () => setZone(b.dataset.zs, ((S.zoneSet[b.dataset.zs] || 0) + 1) % 3);   // 1 zones + labels, 2 zones only, 0 off
+$('strike-col').value = S.strikeCol || 'contrast';
+$('strike-col').onchange = e => { S.strikeCol = e.target.value; save(); for (const g of strikeSegs.values()) g.s.applyOptions({ color: strikeColor() }); };
 $('f-on').onchange = e => { S.fill = e.target.checked; save(); applyFill(); };
 const applyGrid = () => chart.applyOptions({ grid: { vertLines: { visible: !!S.grid, color: C.grid }, horzLines: { visible: !!S.grid, color: C.grid } } });
 $('g-on').onchange = e => { S.grid = e.target.checked; save(); applyGrid(); };
@@ -694,12 +701,14 @@ const chart = LightweightCharts.createChart($('chart'), {
   timeScale: { borderColor: C.border, timeVisible: true, secondsVisible: false, rightOffset: 4, minBarSpacing: 0.05 },
   crosshair: { mode: LightweightCharts.CrosshairMode.Normal, vertLine: { color: C.cross, labelBackgroundColor: C.crossBg }, horzLine: { color: C.cross, labelBackgroundColor: C.crossBg } },
   localization: { timeFormatter: t => hms(t - tzOffset) },
+  handleScroll: { vertTouchDrag: !isMobile() },   // phone: a vertical swipe scrolls the page, not the chart
 });
 const mkLine = (color, w, extra = {}) => chart.addLineSeries(Object.assign({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerRadius: 3 }, extra));
 const candleSeries = chart.addCandlestickSeries({ upColor: C.up, downColor: C.down, borderUpColor: C.up, borderDownColor: C.down, wickUpColor: C.up, wickDownColor: C.down, priceLineVisible: false, lastValueVisible: true, visible: false });
 const exSeries = { bybit: mkLine(C.bybit, 1), binance: mkLine(C.binance, 1), okx: mkLine(C.okx, 1) };
 // Price to beat: one dashed segment per round, from the round start to the round end.
 // A separate series per round, so rounds are never joined by a vertical line.
+const strikeColor = () => css(S.strikeCol === 'amber' ? '--strike-amber' : S.strikeCol === 'soft' ? '--strike-soft' : '--strike');
 const strikeSegs = new Map();                          // round start -> { s: series, k: value, step }
 const STRIKE_ROUNDS = 30;
 // TWAP: area series, so the line can have a gradient fill under it (switch in settings)
@@ -708,6 +717,19 @@ function applyFill() {
   twapSeries.applyOptions(S.fill ? { topColor: `rgba(${css('--twap-rgb')},0.28)`, bottomColor: `rgba(${css('--twap-rgb')},0)` } : { topColor: 'rgba(0,0,0,0)', bottomColor: 'rgba(0,0,0,0)' });
 }
 const padSeries = chart.addLineSeries({ visible: false });
+// Phone: the price scale can be stretched by a finger only within +-$500 around the current price;
+// beyond that it returns to auto. Double tap: back to auto.
+const PRICE_LIM = 500;
+function clampPriceScale() {
+  if (!isMobile()) return;
+  const ref = last[TWAP_SRC]; if (ref == null) return;
+  const h = chart.paneSize().height;
+  const top = twapSeries.coordinateToPrice(0), bot = twapSeries.coordinateToPrice(h);
+  if (top == null || bot == null) return;
+  if (top > ref + PRICE_LIM || bot < ref - PRICE_LIM) chart.priceScale('right').applyOptions({ autoScale: true });
+}
+$('chart').addEventListener('touchend', () => setTimeout(clampPriceScale, 60), { passive: true });
+$('chart').addEventListener('dblclick', () => chart.priceScale('right').applyOptions({ autoScale: true }));
 
 // ================= Data =================
 const last = {}, lastAt = {};   // lastAt: unix ms of the latest point per source
@@ -724,6 +746,12 @@ const roundOf = t => Math.floor(t / RS) * RS;
 const strikeOf = s => (official.get(s) && official.get(s).ptb) || firstTwap.get(s) || null;
 const firstTwapAt = new Map();                        // round start -> ts (s) of its first TWAP tick
 
+// Live: the new point (already in arr) comes after a pause: make the previous point transparent.
+function markGap(series, arr) {
+  const n = arr.length; if (n < 2) return;
+  const [t1, v1] = arr[n - 2], [t2] = arr[n - 1];
+  if (t2 - t1 > gapLimit() && bkt(t1) !== bkt(t2)) series.update(Object.assign({ time: bkt(t1) + tzOffset, value: v1 }, HIDE));
+}
 function ingest(p) {
   const t = Math.floor(p.ts / 1000), s = p.source;
   last[s] = p.value; lastAt[s] = p.ts;
@@ -738,6 +766,7 @@ function ingest(p) {
       if (curRound === null || rs > curRound) { curRound = rs; onNewRound(); }
     }
     if (!booted) return;   // boot: applyChartMode draws everything once
+    markGap(twapSeries, raw.twap);
     twapSeries.update({ time: bkt(t) + tzOffset, value: p.value });
     if (!strikeSegs.has(rs) && strikeOf(rs) != null) drawStrikes();
     return;
@@ -746,7 +775,7 @@ function ingest(p) {
     if (t <= seen[s]) return;
     seen[s] = t;
     if (!booted) return;
-    if (!S.candles) exSeries[s].update({ time: t + tzOffset, value: p.value });
+    if (!S.candles) { markGap(exSeries[s], raw[s]); exSeries[s].update({ time: t + tzOffset, value: p.value }); }
     else if (S.candleEx === s) candleUpdate(t, p.value);
     return;
   }
@@ -835,10 +864,18 @@ function candleUpdate(t, v) {
   candleSeries.update(Object.assign({}, candleBar));
 }
 // Lines keep the last value of each step; whitespace pads time to the round end.
+// A pause in the data longer than gapLimit() is not joined by a line: the last point before it is transparent
+// (a segment takes the colour of the point it starts from).
+const GAP_S = 6;
+const gapLimit = () => Math.max(GAP_S, 2 * STEP);
+const HIDE = { color: 'rgba(0,0,0,0)', lineColor: 'rgba(0,0,0,0)', topColor: 'rgba(0,0,0,0)', bottomColor: 'rgba(0,0,0,0)' };
 function bucketLast(arr) {
   const out = [];
+  let pt = null;
   for (const [t, v] of arr) {
     const b = bkt(t) + tzOffset;
+    if (pt !== null && t - pt > gapLimit() && out.length) Object.assign(out[out.length - 1], HIDE);
+    pt = t;
     if (out.length && out[out.length - 1].time === b) out[out.length - 1].value = v; else out.push({ time: b, value: v });
   }
   return out;
@@ -944,7 +981,7 @@ function drawStrikes(force) {
   for (let rs = from; rs <= curRound; rs += RS) {
     const k = strikeOf(rs); if (k == null) continue;
     let g = strikeSegs.get(rs);
-    if (!g) { g = { s: mkLine(C.strike, 1, { lineStyle: LightweightCharts.LineStyle.Dashed, crosshairMarkerVisible: false }), k: null, step: 0, cur: null }; strikeSegs.set(rs, g); }
+    if (!g) { g = { s: mkLine(strikeColor(), 2, { lineStyle: LightweightCharts.LineStyle.LargeDashed, crosshairMarkerVisible: false }), k: null, step: 0, cur: null }; strikeSegs.set(rs, g); }
     if (force || g.k !== k || g.step !== STEP) {
       g.s.setData([{ time: rs + tzOffset, value: k }, { time: rs + RS - STEP + tzOffset, value: k }]);
       g.k = k; g.step = STEP;
@@ -1287,13 +1324,18 @@ function onBlocksChanged() {
 let booted = false;
 const liveEl = $('live');
 function setLive(state, txt) { liveEl.className = 'live ' + state; liveEl.querySelector('span').textContent = txt; }
-Promise.all([
-  fetch('../history').then(r => r.json()),
-  fetch('api/pricehist').then(r => r.ok ? r.json() : []).catch(() => []),   // older prices (up to 6 h), kept by the server
-]).then(([recent, older]) => {
-  const first = recent.reduce((m, p) => Math.min(m, p.ts), Infinity);
-  const points = older.filter(p => p.ts < first).concat(recent);
-  points.sort((a, b) => a.ts - b.ts);
+function fetchPoints() {
+  return Promise.all([
+    fetch('../history').then(r => r.json()),
+    fetch('api/pricehist').then(r => r.ok ? r.json() : []).catch(() => []),   // older prices (up to 6 h), kept by the server
+  ]).then(([recent, older]) => {
+    const first = recent.reduce((m, p) => Math.min(m, p.ts), Infinity);
+    const points = older.filter(p => p.ts < first).concat(recent);
+    points.sort((a, b) => a.ts - b.ts);
+    return points;
+  });
+}
+fetchPoints().then(points => {
   for (const p of points) ingest(p);
   booted = true;
   if (curRound !== null) setStrikeLine();
@@ -1301,11 +1343,36 @@ Promise.all([
   requestAnimationFrame(() => { frameLive(); dirty = true; signalsDirty = true; frame(); tick(); });
   connect();
 }).catch(() => { setLive('bad', 'No data'); setTimeout(() => location.reload(), 5000); });
+// Catch up after a pause (phone screen off, tab in the background, socket down): load the history again
+// and rebuild, so the chart has no hole and the signal list is complete. Live points wait in a queue meanwhile.
+let reloading = false, liveQueue = [], hiddenAt = 0, wsDownAt = 0;
+function catchUp() {
+  if (reloading || !booted) return;
+  reloading = true; liveQueue = [];
+  fetchPoints().then(points => {
+    for (const k in raw) raw[k].length = 0;
+    for (const k in seen) seen[k] = 0;
+    for (const k in prevDir) delete prevDir[k];
+    signals.length = 0; firstTwap.clear(); firstTwapAt.clear();
+    booted = false;
+    for (const p of points) ingest(p);
+    booted = true;
+    for (const p of liveQueue) ingest(p);
+    applyChartMode(); loadRounds(); loadSnaps(); computeZones();
+    if (liveView) frameLive();
+    dirty = true; signalsDirty = true;
+  }).catch(() => {}).finally(() => { reloading = false; liveQueue = []; });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 5000) catchUp();
+  hiddenAt = 0;
+});
 function connect() {
   const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
-  ws.onopen = () => setLive('ok', 'Live');
-  ws.onmessage = ev => { ingest(JSON.parse(ev.data)); dirty = true; };
-  ws.onclose = () => { setLive('bad', 'Reconnecting'); setTimeout(connect, 2000); };
+  ws.onopen = () => { setLive('ok', 'Live'); if (wsDownAt && Date.now() - wsDownAt > 5000) catchUp(); wsDownAt = 0; };
+  ws.onmessage = ev => { const p = JSON.parse(ev.data); if (reloading) liveQueue.push(p); else ingest(p); dirty = true; };
+  ws.onclose = () => { setLive('bad', 'Reconnecting'); if (!wsDownAt) wsDownAt = Date.now(); setTimeout(connect, 2000); };
 }
 addEventListener('resize', () => { if (liveView) frameLive(); });
 // Theme: System / Light / Dark. Applied in place: CSS variables change, then chart colours are read again.
@@ -1321,7 +1388,7 @@ function applyTheme() {
   applyGrid();
   candleSeries.applyOptions({ upColor: C.up, downColor: C.down, borderUpColor: C.up, borderDownColor: C.down, wickUpColor: C.up, wickDownColor: C.down });
   for (const k of ['bybit', 'binance', 'okx']) exSeries[k].applyOptions({ color: C[k] });
-  for (const g of strikeSegs.values()) g.s.applyOptions({ color: C.strike });
+  for (const g of strikeSegs.values()) g.s.applyOptions({ color: strikeColor() });
   twapSeries.applyOptions({ lineColor: C.twap }); applyFill();
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('on', b.dataset.themeBtn === themePref));
   renderOptions(); renderVLines(); renderZones(); renderRounds();

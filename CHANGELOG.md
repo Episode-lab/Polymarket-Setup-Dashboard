@@ -1,5 +1,19 @@
 # Polymarket Setup Dashboard — changelog
 
+**English** · [Русский](CHANGELOG.ru.md) · [Українська](CHANGELOG.uk.md) · [Deutsch](CHANGELOG.de.md) · [Français](CHANGELOG.fr.md) · [Türkçe](CHANGELOG.tr.md) · [Español](CHANGELOG.es.md)
+
+## 2.1.0 — 2026-12-24
+
+Fixes for the chart and the phone layout.
+
+- **No line across data pauses:** if a source sends nothing for more than 6 s (or two chart steps, if that is longer), the chart leaves a gap. Before, it drew a straight diagonal line across the pause.
+- **Catch-up after sleep:** when the tab comes back after more than 5 s hidden, or the live connection comes back after more than 5 s down, the page loads the history again and redraws the chart. Before, the chart had a jump after a phone screen lock.
+- **Phone: page scroll and price scale.** A vertical swipe on the chart scrolls the page. The price scale is limited to ±$500 around the TWAP; a double tap returns the automatic scale.
+- **Phone: top bar on one line:** logo, period buttons, Live and settings fit in one line at 360–412 px.
+- **1H and 1D buttons:** shown but disabled. These periods need a long price history and come later.
+- **Price-to-beat line easier to see:** 2 px, long dashes, high contrast on green and red zones. Settings → Strike line colour: Contrast (default), Amber, Soft.
+- **Known issue:** the OKX feed can pause for up to a few minutes. The chart shows such pauses as gaps.
+
 ## 2.0 — what is new against 1.x
 
 v2 is a new layout (blocks on/off, drag and resize, layout profiles stored on the server), analytics only.
