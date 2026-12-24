@@ -19,11 +19,11 @@
 
 **Koyu tema, 60 bölgesiyle**
 
-![Polymarket Setup Dashboard 2.0, koyu tema: mumlar, destek ve direnç bölgeleri, Polymarket emir defteri ve borsa emir defteri](assets/v2-desktop-dark.png)
+![Polymarket Setup Dashboard 2.1, koyu tema: mumlar, destek ve direnç bölgeleri, Polymarket emir defteri ve borsa emir defteri](assets/v2-desktop-dark.png)
 
 **Açık tema**
 
-![Polymarket Setup Dashboard 2.0, açık tema: Bybit mumları, emir defterleri, sinyaller](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, açık tema: Bybit mumları, emir defterleri, sinyaller](assets/v2-desktop-light.png)
 
 Daha fazla ekran görüntüsü (telefon, açık ve koyu) [Ekran görüntüleri](#ekran-görüntüleri) bölümündedir.
 
@@ -98,13 +98,13 @@ Değişikliklerin tam listesi [değişiklik günlüğündedir](CHANGELOG.tr.md).
 
 Açık tema, mumlar:
 
-![Polymarket Setup Dashboard 2.0, açık tema: Bybit mumları, emir defterleri, sinyaller](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, açık tema: Bybit mumları, emir defterleri, sinyaller](assets/v2-desktop-light.png)
 
 Telefon, açık ve koyu tema (tam sayfa):
 
 | Açık | Koyu, 60 bölgesiyle |
 |---|---|
-| <img src="assets/v2-mobile-light.png" width="300" alt="Telefonda Polymarket Setup Dashboard 2.0, açık tema"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Telefonda Polymarket Setup Dashboard 2.0, koyu tema, 60 bölgesi"> |
+| <img src="assets/v2-mobile-light.png" width="300" alt="Telefonda Polymarket Setup Dashboard 2.1, açık tema"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Telefonda Polymarket Setup Dashboard 2.1, koyu tema, 60 bölgesi"> |
 
 ## Ayarlar
 

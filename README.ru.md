@@ -19,11 +19,11 @@
 
 **Тёмная тема, с зоной 60**
 
-![Polymarket Setup Dashboard 2.0, тёмная тема: свечи, зоны поддержки и сопротивления, стакан Polymarket и биржевой стакан](assets/v2-desktop-dark.png)
+![Polymarket Setup Dashboard 2.1, тёмная тема: свечи, зоны поддержки и сопротивления, стакан Polymarket и биржевой стакан](assets/v2-desktop-dark.png)
 
 **Светлая тема**
 
-![Polymarket Setup Dashboard 2.0, светлая тема: свечи Bybit, стаканы, сигналы](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, светлая тема: свечи Bybit, стаканы, сигналы](assets/v2-desktop-light.png)
 
 Скриншоты с телефона (светлая и тёмная тема) — в разделе [Скриншоты](#скриншоты).
 
@@ -98,13 +98,13 @@
 
 Светлая тема, свечи:
 
-![Polymarket Setup Dashboard 2.0, светлая тема: свечи Bybit, стаканы, сигналы](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, светлая тема: свечи Bybit, стаканы, сигналы](assets/v2-desktop-light.png)
 
 Телефон, светлая и тёмная тема (вся страница):
 
 | Светлая | Тёмная, с зоной 60 |
 |---|---|
-| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.0 на телефоне, светлая тема"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.0 на телефоне, тёмная тема, зона 60"> |
+| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.1 на телефоне, светлая тема"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.1 на телефоне, тёмная тема, зона 60"> |
 
 ## Настройки
 

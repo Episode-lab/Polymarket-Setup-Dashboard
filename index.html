@@ -417,7 +417,7 @@ document.documentElement.setAttribute('data-theme',d?'dark':'light');document.do
   <span>Data can be delayed, incomplete or wrong. Check the price on Polymarket before any action. Prediction markets carry a high risk of loss; use them only where it is legal for you.</span>
   <span><span id="twap-note">TWAP line: own 60 s TWAP of Pyth BTC/USD. Polymarket settles rounds on Chainlink BTC/USD, so values can differ.</span> Price to beat and round results: Polymarket.</span>
   <span>Not affiliated with or endorsed by Polymarket, Chainlink, Pyth, Binance, Bybit or OKX. Names are used only to identify data sources.</span>
-  <span class="foot-name">Polymarket Setup Dashboard v2.0 · Episode Lab</span>
+  <span class="foot-name">Polymarket Setup Dashboard v2.1 · Episode Lab</span>
 </div>
 
 <div class="backdrop" id="backdrop"></div>
@@ -481,7 +481,7 @@ const DEFAULT_LAYOUT = {
 };
 const DEFAULTS = {
   tf: '5m',
-  blocks: { chart: true, exchanges: true, flow: true, book: false, xbook: false, signals: true }, pmSide: 'up', xbEx: 'bybit', xbStep: 0.1,
+  blocks: { chart: true, exchanges: true, flow: true, book: true, xbook: true, signals: true }, pmSide: 'up', xbEx: 'all', xbStep: 10,
   layout: DEFAULT_LAYOUT,
   lines: { bybit: true, binance: true, okx: false },
   candles: false, candleEx: 'binance', candleStep: 15, netOn: true, drOpen: { Blocks: true }, sigSrc: { poly: true, bybit: true, binance: false, okx: false }, zoneSet: { 5: 0, 15: 0, 60: 0 }, zoneEx: 'bybit', fill: true, grid: false,

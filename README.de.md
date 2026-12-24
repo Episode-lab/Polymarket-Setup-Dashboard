@@ -19,11 +19,11 @@
 
 **Dunkles Design, mit Zone 60**
 
-![Polymarket Setup Dashboard 2.0, dunkles Design: Kerzen, Unterstützungs- und Widerstandszonen, Polymarket-Orderbuch und Börsen-Orderbuch](assets/v2-desktop-dark.png)
+![Polymarket Setup Dashboard 2.1, dunkles Design: Kerzen, Unterstützungs- und Widerstandszonen, Polymarket-Orderbuch und Börsen-Orderbuch](assets/v2-desktop-dark.png)
 
 **Helles Design**
 
-![Polymarket Setup Dashboard 2.0, helles Design: Bybit-Kerzen, Orderbücher, Signale](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, helles Design: Bybit-Kerzen, Orderbücher, Signale](assets/v2-desktop-light.png)
 
 Weitere Screenshots (Handy, hell und dunkel) finden Sie unter [Screenshots](#screenshots).
 
@@ -98,13 +98,13 @@ Die vollständige Liste der Änderungen finden Sie im [Änderungsprotokoll](CHAN
 
 Helles Design, Kerzen:
 
-![Polymarket Setup Dashboard 2.0, helles Design: Bybit-Kerzen, Orderbücher, Signale](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, helles Design: Bybit-Kerzen, Orderbücher, Signale](assets/v2-desktop-light.png)
 
 Handy, helles und dunkles Design (ganze Seite):
 
 | Hell | Dunkel, mit Zone 60 |
 |---|---|
-| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.0 auf einem Handy, helles Design"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.0 auf einem Handy, dunkles Design, Zone 60"> |
+| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.1 auf einem Handy, helles Design"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.1 auf einem Handy, dunkles Design, Zone 60"> |
 
 ## Einstellungen
 

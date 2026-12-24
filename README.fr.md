@@ -19,11 +19,11 @@
 
 **Thème sombre, avec la zone 60**
 
-![Polymarket Setup Dashboard 2.0, thème sombre : bougies, zones de support et de résistance, carnet d'ordres Polymarket et carnet d'ordres de la bourse](assets/v2-desktop-dark.png)
+![Polymarket Setup Dashboard 2.1, thème sombre : bougies, zones de support et de résistance, carnet d'ordres Polymarket et carnet d'ordres de la bourse](assets/v2-desktop-dark.png)
 
 **Thème clair**
 
-![Polymarket Setup Dashboard 2.0, thème clair : bougies Bybit, carnets d'ordres, signaux](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, thème clair : bougies Bybit, carnets d'ordres, signaux](assets/v2-desktop-light.png)
 
 D'autres captures d'écran (téléphone, clair et sombre) se trouvent dans [Captures d'écran](#captures-décran).
 
@@ -98,13 +98,13 @@ La liste complète des changements se trouve dans le [journal des modifications]
 
 Thème clair, bougies :
 
-![Polymarket Setup Dashboard 2.0, thème clair : bougies Bybit, carnets d'ordres, signaux](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, thème clair : bougies Bybit, carnets d'ordres, signaux](assets/v2-desktop-light.png)
 
 Téléphone, thème clair et sombre (page entière) :
 
 | Clair | Sombre, avec la zone 60 |
 |---|---|
-| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.0 sur un téléphone, thème clair"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.0 sur un téléphone, thème sombre, zone 60"> |
+| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.1 sur un téléphone, thème clair"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.1 sur un téléphone, thème sombre, zone 60"> |
 
 ## Paramètres
 

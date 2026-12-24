@@ -19,11 +19,11 @@
 
 **Dark theme, with zone 60**
 
-![Polymarket Setup Dashboard 2.0, dark theme: candles, support and resistance zones, Polymarket order book and exchange order book](assets/v2-desktop-dark.png)
+![Polymarket Setup Dashboard 2.1, dark theme: candles, support and resistance zones, Polymarket order book and exchange order book](assets/v2-desktop-dark.png)
 
 **Light theme**
 
-![Polymarket Setup Dashboard 2.0, light theme: Bybit candles, order books, signals](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, light theme: Bybit candles, order books, signals](assets/v2-desktop-light.png)
 
 More screenshots (phone, light and dark) are in [Screenshots](#screenshots).
 
@@ -98,13 +98,13 @@ The full list of changes is in the [changelog](CHANGELOG.md).
 
 Light theme, candles:
 
-![Polymarket Setup Dashboard 2.0, light theme: Bybit candles, order books, signals](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, light theme: Bybit candles, order books, signals](assets/v2-desktop-light.png)
 
 Phone, light and dark theme (full page):
 
 | Light | Dark, with zone 60 |
 |---|---|
-| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.0 on a phone, light theme"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.0 on a phone, dark theme, zone 60"> |
+| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.1 on a phone, light theme"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.1 on a phone, dark theme, zone 60"> |
 
 ## Settings
 

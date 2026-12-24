@@ -19,11 +19,11 @@
 
 **Tema oscuro, con la zona 60**
 
-![Polymarket Setup Dashboard 2.0, tema oscuro: velas, zonas de soporte y resistencia, libro de órdenes de Polymarket y libro de órdenes del exchange](assets/v2-desktop-dark.png)
+![Polymarket Setup Dashboard 2.1, tema oscuro: velas, zonas de soporte y resistencia, libro de órdenes de Polymarket y libro de órdenes del exchange](assets/v2-desktop-dark.png)
 
 **Tema claro**
 
-![Polymarket Setup Dashboard 2.0, tema claro: velas de Bybit, libros de órdenes, señales](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, tema claro: velas de Bybit, libros de órdenes, señales](assets/v2-desktop-light.png)
 
 Hay más capturas de pantalla (teléfono, claro y oscuro) en [Capturas de pantalla](#capturas-de-pantalla).
 
@@ -98,13 +98,13 @@ La lista completa de cambios está en el [registro de cambios](CHANGELOG.es.md).
 
 Tema claro, velas:
 
-![Polymarket Setup Dashboard 2.0, tema claro: velas de Bybit, libros de órdenes, señales](assets/v2-desktop-light.png)
+![Polymarket Setup Dashboard 2.1, tema claro: velas de Bybit, libros de órdenes, señales](assets/v2-desktop-light.png)
 
 Teléfono, tema claro y oscuro (página completa):
 
 | Claro | Oscuro, con la zona 60 |
 |---|---|
-| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.0 en un teléfono, tema claro"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.0 en un teléfono, tema oscuro, zona 60"> |
+| <img src="assets/v2-mobile-light.png" width="300" alt="Polymarket Setup Dashboard 2.1 en un teléfono, tema claro"> | <img src="assets/v2-mobile-dark.png" width="300" alt="Polymarket Setup Dashboard 2.1 en un teléfono, tema oscuro, zona 60"> |
 
 ## Configuración
 
