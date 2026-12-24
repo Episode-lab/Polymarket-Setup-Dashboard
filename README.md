@@ -7,7 +7,9 @@
 ![Orders](https://img.shields.io/badge/places%20orders-no-success)
 ![Price](https://img.shields.io/badge/price-nothing%20is%20sold-success)
 
-[Русская версия](README.ru.md) · [Changelog](CHANGELOG.md) · [Demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
+**English** · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Türkçe](README.tr.md) · [Español](README.es.md)
+
+[Changelog](CHANGELOG.md) · [Demo](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
 
 **Polymarket Setup Dashboard** is an analytics screen for Polymarket Bitcoin "Up or Down" 5-minute rounds. One page shows the round (price to beat, time left, Up and Down prices), the BTC price on Bybit, Binance and OKX as lines or candles, support and resistance zones, the Polymarket order book, the perpetual futures order books of three exchanges, flow gauges and a log of direction signals with their results.
 

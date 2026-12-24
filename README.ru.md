@@ -7,7 +7,9 @@
 ![Ордера](https://img.shields.io/badge/places%20orders-no-success)
 ![Цена](https://img.shields.io/badge/price-nothing%20is%20sold-success)
 
-[English version](README.md) · [Список изменений](CHANGELOG.md) · [Демо](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
+[English](README.md) · **Русский** · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Türkçe](README.tr.md) · [Español](README.es.md)
+
+[Список изменений](CHANGELOG.md) · [Демо](https://episode-lab.github.io/Polymarket-Setup-Dashboard/)
 
 **Polymarket Setup Dashboard** — это экран аналитики для пятиминутных раундов Polymarket Bitcoin «Up or Down». Одна страница показывает раунд (цена для сравнения, время до конца, цены Up и Down), цену BTC на Bybit, Binance и OKX линиями или свечами, зоны поддержки и сопротивления, стакан Polymarket, стаканы бессрочных фьючерсов трёх бирж, индикаторы потока и журнал сигналов направления с результатами.
 
